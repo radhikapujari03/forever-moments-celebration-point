@@ -1,0 +1,163 @@
+import { Link } from 'react-router-dom';
+import { Clock, ExternalLink, Mail, MapPin, Phone, Share2, Sparkles } from 'lucide-react';
+import { useAppContext } from '../hooks/useAppContext';
+import { resolveBackendAssetUrl } from '../services/publicService';
+import { formatTimeLabel } from '../utils/format';
+
+const CURRENT_YEAR = new Date().getFullYear();
+
+const FOOTER_LINKS = [
+  { label: 'Home', to: '/' },
+  { label: 'About Us', to: '/about' },
+  { label: 'Packages', to: '/packages' },
+  { label: 'Gallery', to: '/gallery' },
+  { label: 'Facilities', to: '/facilities' },
+  { label: 'Availability', to: '/availability' },
+  { label: 'Book Now', to: '/book' },
+  { label: 'Contact', to: '/contact' },
+];
+
+export function Footer() {
+  const { siteSettings } = useAppContext();
+
+  const businessName =
+    siteSettings?.businessName || 'Forever Moments Celebration Point';
+  const businessDescription =
+    siteSettings?.businessDescription ||
+    'Celebrate birthdays, anniversaries and special moments in a beautiful private celebration space.';
+  const logoSrc = siteSettings?.logoUrl
+    ? resolveBackendAssetUrl(siteSettings.logoUrl)
+    : '';
+  const phoneDisplay =
+    siteSettings?.contactNumber || siteSettings?.whatsappNumber || '';
+  const operatingHours =
+    siteSettings?.openTime && siteSettings?.closeTime
+      ? `${formatTimeLabel(siteSettings.openTime)} – ${formatTimeLabel(siteSettings.closeTime)}`
+      : '';
+
+  const navLinks =
+    siteSettings?.showGallery === false
+      ? FOOTER_LINKS.filter((link) => link.to !== '/gallery')
+      : FOOTER_LINKS;
+
+  const socialItems = [
+    { key: 'instagram', label: 'Instagram', url: siteSettings?.instagramUrl },
+    { key: 'facebook', label: 'Facebook', url: siteSettings?.facebookUrl },
+  ];
+
+  return (
+    <footer id="contact" className="border-t border-charcoal-border bg-charcoal/70">
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-2 lg:grid-cols-4 lg:px-8">
+        <div className="space-y-4">
+          <div className="flex items-center gap-2.5 text-white">
+            {logoSrc ? (
+              <img
+                src={logoSrc}
+                alt={businessName}
+                className="h-9 w-9 shrink-0 rounded-full border border-champagne/40 object-cover"
+              />
+            ) : (
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-champagne/40 bg-champagne/10 text-champagne">
+                <Sparkles className="h-4 w-4" />
+              </span>
+            )}
+            <span className="font-display text-xl font-semibold">{businessName}</span>
+          </div>
+          <p className="text-sm leading-relaxed text-muted-text">
+            {businessDescription}
+          </p>
+        </div>
+
+        <div className="space-y-4">
+          <h3 className="font-display text-lg font-semibold text-white">Explore</h3>
+          <ul className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm text-muted-text">
+            {navLinks.map((link) => (
+              <li key={link.to}>
+                <Link
+                  to={link.to}
+                  className="inline-flex min-h-[36px] items-center transition-colors hover:text-champagne"
+                >
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="space-y-3.5 text-sm text-muted-text">
+          <h3 className="font-display text-lg font-semibold text-white">Contact Details</h3>
+          <p className="flex items-start gap-2.5">
+            <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-champagne" />
+            <span>
+              {siteSettings?.businessAddress || 'Venue address not configured yet'}
+            </span>
+          </p>
+          {siteSettings?.googleMapsUrl && (
+            <a
+              href={siteSettings.googleMapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-champagne hover:underline"
+            >
+              <ExternalLink className="h-3.5 w-3.5" />
+              Open in Google Maps
+            </a>
+          )}
+          <p className="flex items-center gap-2.5">
+            <Phone className="h-4 w-4 shrink-0 text-champagne" />
+            <span>{phoneDisplay || 'Contact number not configured yet'}</span>
+          </p>
+          {siteSettings?.contactEmail && (
+            <p className="flex items-center gap-2.5">
+              <Mail className="h-4 w-4 shrink-0 text-champagne" />
+              <a
+                href={`mailto:${siteSettings.contactEmail}`}
+                className="break-all hover:text-champagne"
+              >
+                {siteSettings.contactEmail}
+              </a>
+            </p>
+          )}
+          <p className="flex items-center gap-2.5">
+            <Clock className="h-4 w-4 shrink-0 text-champagne" />
+            <span>{operatingHours || 'Operating hours not configured yet'}</span>
+          </p>
+        </div>
+
+        <div className="space-y-4">
+          <h3 className="font-display text-lg font-semibold text-white">Follow Us</h3>
+          <div className="flex flex-col gap-2.5 text-sm text-muted-text">
+            {socialItems.map(({ key, label, url }) =>
+              url ? (
+                <a
+                  key={key}
+                  href={url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2.5 text-champagne-light transition-colors hover:text-champagne"
+                >
+                  <Share2 className="h-4 w-4" />
+                  <span>{label}</span>
+                </a>
+              ) : (
+                <span
+                  key={key}
+                  className="inline-flex items-center gap-2.5 text-muted-text/75"
+                >
+                  <Share2 className="h-4 w-4 text-champagne/60" />
+                  <span>{label} (Not configured)</span>
+                </span>
+              )
+            )}
+          </div>
+        </div>
+      </div>
+
+      <div className="border-t border-charcoal-border px-4 pt-5 pb-20 text-center text-xs text-muted-text sm:pb-5">
+        © {CURRENT_YEAR} {businessName}. All rights reserved.
+      </div>
+    </footer>
+  );
+}
+
+export default Footer;
