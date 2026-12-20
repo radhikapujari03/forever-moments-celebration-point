@@ -46,6 +46,13 @@ import { validateMobileNumber } from '../../utils/bookingWhatsApp';
 
 const OCCASIONS = ['Birthday', 'Anniversary', 'Couple Surprise', 'Group Celebration', 'Other'];
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+const currentMonthKey = () => new Date().toISOString().slice(0, 7);
+
+function clamp(value, min, max) {
+  return Math.min(Math.max(value, min), max);
+}
+
 function Stepper({ step, tr }) {
   const steps = [
     { id: 1, label: tr('Celebration', 'सेलिब्रेशन') },
