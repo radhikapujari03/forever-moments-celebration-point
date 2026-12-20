@@ -5,7 +5,8 @@ dotenv.config();
 const rawCustomerOrigins =
   process.env.CUSTOMER_ORIGINS || 'http://localhost:5173,http://127.0.0.1:5173';
 const rawAdminOrigins =
-  process.env.ADMIN_ORIGINS || 'http://localhost:5174,http://127.0.0.1:5174';
+  process.env.ADMIN_ORIGINS ||
+  'http://localhost:5173,http://127.0.0.1:5173,http://localhost:5174,http://127.0.0.1:5174';
 const rawOrigins =
   process.env.CORS_ORIGINS || `${rawCustomerOrigins},${rawAdminOrigins}`;
 

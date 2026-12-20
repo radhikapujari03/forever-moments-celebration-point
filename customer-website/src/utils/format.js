@@ -48,3 +48,17 @@ export function formatTimeRange(startTime, endTime) {
   if (!endTime) return formatTimeLabel(startTime);
   return `${formatTimeLabel(startTime)} – ${formatTimeLabel(endTime)}`;
 }
+
+export function getInitials(name = '') {
+  const parts = String(name).trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'FM';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
+export function toDateInputValue(value) {
+  if (!value) return '';
+  const date = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+  return date.toISOString().slice(0, 10);
+}

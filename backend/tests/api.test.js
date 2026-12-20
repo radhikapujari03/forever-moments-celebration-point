@@ -186,11 +186,17 @@ test('auth: admin-only login, public registration disabled, lockout, CSRF origin
   const nonAdminMe = await request('/auth/me', auth(customerToken));
   assert.equal(nonAdminMe.status, 403);
 
-  // Origin isolation: customer-website origin cannot call /api/admin/* via CORS
-  const customerOriginAdminAttempt = await fetch(`${apiRoot}/admin/dashboard`, {
+  // Untrusted external origin cannot call /api/admin/* via CORS
+  const untrustedOriginAdminAttempt = await fetch(`${apiRoot}/admin/dashboard`, {
+    headers: { Origin: 'https://untrusted.example.com' },
+  });
+  assert.equal(untrustedOriginAdminAttempt.status, 403);
+
+  // Unified frontend origin (http://localhost:5173) still requires admin authentication
+  const unauthUnifiedAdminAttempt = await fetch(`${apiRoot}/admin/dashboard`, {
     headers: { Origin: 'http://localhost:5173' },
   });
-  assert.equal(customerOriginAdminAttempt.status, 403);
+  assert.equal(unauthUnifiedAdminAttempt.status, 401);
 
   // Cookie session + CSRF header check + logout invalidation
   const cookieLogin = await fetch(`${apiRoot}/admin/auth/login`, {
@@ -208,7 +214,7 @@ test('auth: admin-only login, public registration disabled, lockout, CSRF origin
     method: 'PUT',
     headers: {
       'Content-Type': 'application/json',
-      Origin: 'http://localhost:5174',
+      Origin: 'http://localhost:5173',
       Cookie: sessionCookie,
     },
     body: JSON.stringify({ businessName: 'CSRF Probe' }),
@@ -218,7 +224,7 @@ test('auth: admin-only login, public registration disabled, lockout, CSRF origin
   const logoutRes = await fetch(`${apiRoot}/admin/auth/logout`, {
     method: 'POST',
     headers: {
-      Origin: 'http://localhost:5174',
+      Origin: 'http://localhost:5173',
       'X-Admin-Client': 'forever-moments-admin',
       Cookie: sessionCookie,
     },
@@ -2034,7 +2040,7 @@ test('full workflow: customer-to-admin-to-customer booking, availability, WhatsA
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      Origin: 'http://localhost:5174',
+      Origin: 'http://localhost:5173',
     },
     body: JSON.stringify({ email: 'admin@test.local', password: 'AdminPass123' }),
   });

@@ -24,9 +24,9 @@ services:
       - key: CUSTOMER_ORIGINS
         value: https://forevermoments.com,https://www.forevermoments.com
       - key: ADMIN_ORIGINS
-        value: https://admin.forevermoments.com
+        value: https://forevermoments.com,https://www.forevermoments.com
       - key: CORS_ORIGINS
-        value: https://forevermoments.com,https://www.forevermoments.com,https://admin.forevermoments.com
+        value: https://forevermoments.com,https://www.forevermoments.com
       - key: AUTH_COOKIE_NAME
         value: fm_access_token
       - key: AUTH_COOKIE_SECURE

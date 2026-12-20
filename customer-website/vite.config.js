@@ -9,6 +9,15 @@ export default defineConfig({
     rolldownOptions: {
       output: {
         manualChunks(id) {
+          if (id.includes('node_modules/d3-')) {
+            return 'vendor-d3';
+          }
+          if (id.includes('node_modules/victory-vendor')) {
+            return 'vendor-victory';
+          }
+          if (id.includes('node_modules/recharts')) {
+            return 'vendor-charts';
+          }
           if (id.includes('node_modules/framer-motion')) {
             return 'vendor-motion';
           }
@@ -26,6 +35,7 @@ export default defineConfig({
   },
   server: {
     port: 5173,
+    strictPort: true,
     proxy: {
       '/api': {
         target: 'http://localhost:5000',
