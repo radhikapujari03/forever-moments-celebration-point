@@ -12,10 +12,8 @@ function baseCookieOptions() {
 }
 
 export function setAuthCookie(res, token) {
-  res.cookie(AUTH_COOKIE_NAME, token, {
-    ...baseCookieOptions(),
-    maxAge: env.cookie.maxAgeMs,
-  });
+  // Issue a browser session cookie (no Max-Age/Expires) so sessions end when the browser closes.
+  res.cookie(AUTH_COOKIE_NAME, token, baseCookieOptions());
 }
 
 export function clearAuthCookie(res) {
