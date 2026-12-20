@@ -23,10 +23,9 @@ export function WhatsAppButton({
   const defaultMessage =
     message ||
     `Hello ${businessName}, I would like to inquire about booking a celebration.`;
-  const sanitizedNumber = String(siteSettings?.whatsappNumber || '').replace(
-    /[^\d]/g,
-    ''
-  );
+  const sanitizedNumber = String(
+    siteSettings?.whatsappNumber || siteSettings?.contactNumber || ''
+  ).replace(/[^\d]/g, '');
 
   if (!sanitizedNumber) {
     if (onFallbackAction) {

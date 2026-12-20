@@ -182,7 +182,7 @@ export function BookingConfirmationPage() {
   );
   const whatsappUrl = buildWhatsAppEnquiryUrl(
     whatsappMessage,
-    siteSettings?.whatsappNumber || ''
+    siteSettings?.whatsappNumber || siteSettings?.contactNumber || ''
   );
 
   const phoneDisplay = booking.phoneNumber || booking.maskedPhone || tr('Provided', 'दिलेला');

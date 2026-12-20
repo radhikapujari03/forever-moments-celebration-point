@@ -328,6 +328,13 @@ export function AdminPackagesPage() {
                         alt={pkg.name}
                         className="h-32 w-full object-cover"
                         loading="lazy"
+                        decoding="async"
+                        onError={(e) => {
+                          if (!e.currentTarget.dataset.fallback) {
+                            e.currentTarget.dataset.fallback = '1';
+                            e.currentTarget.src = '/images/experience-venue.jpg';
+                          }
+                        }}
                       />
                     </div>
                   )}

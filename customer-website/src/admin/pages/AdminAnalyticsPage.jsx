@@ -221,7 +221,7 @@ export function AdminAnalyticsPage() {
             )}
             empty={!hasBookingsInTimeline}
           >
-            <ResponsiveContainer width="100%" height="100%">
+            <ResponsiveContainer width="100%" height={270} minWidth={0}>
               <BarChart data={timeline}>
                 <CartesianGrid stroke={chart.gridStroke} strokeDasharray="3 3" />
                 <XAxis dataKey="label" stroke={chart.axisStroke} fontSize={11} />
@@ -257,7 +257,7 @@ export function AdminAnalyticsPage() {
               'या कालावधीत अद्याप पेमेंट नोंदवलेले नाही.'
             )}
           >
-            <ResponsiveContainer width="100%" height="100%">
+            <ResponsiveContainer width="100%" height={270} minWidth={0}>
               <AreaChart data={timeline}>
                 <defs>
                   <linearGradient id="paidRevGrad" x1="0" y1="0" x2="0" y2="1">
@@ -293,7 +293,7 @@ export function AdminAnalyticsPage() {
             )}
             empty={packagePopularity.length === 0}
           >
-            <ResponsiveContainer width="100%" height="100%">
+            <ResponsiveContainer width="100%" height={270} minWidth={0}>
               <BarChart data={packagePopularity}>
                 <CartesianGrid stroke={chart.gridStroke} strokeDasharray="3 3" />
                 <XAxis dataKey="packageName" stroke={chart.axisStroke} fontSize={11} />
@@ -325,7 +325,7 @@ export function AdminAnalyticsPage() {
             )}
             empty={statusDistribution.length === 0}
           >
-            <ResponsiveContainer width="100%" height="100%">
+            <ResponsiveContainer width="100%" height={270} minWidth={0}>
               <PieChart>
                 <Pie
                   data={statusDistribution}
@@ -360,7 +360,7 @@ export function AdminAnalyticsPage() {
               )}
               empty={!hasCustomersInTimeline}
             >
-              <ResponsiveContainer width="100%" height="100%">
+              <ResponsiveContainer width="100%" height={270} minWidth={0}>
                 <LineChart data={timeline}>
                   <CartesianGrid stroke={chart.gridStroke} strokeDasharray="3 3" />
                   <XAxis dataKey="label" stroke={chart.axisStroke} fontSize={11} />

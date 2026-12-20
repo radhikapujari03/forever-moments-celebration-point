@@ -202,6 +202,12 @@ export function GalleryPage({ onBookNow }) {
                     alt={item.alt}
                     loading="lazy"
                     decoding="async"
+                    onError={(e) => {
+                      if (!e.currentTarget.dataset.fallback) {
+                        e.currentTarget.dataset.fallback = '1';
+                        e.currentTarget.src = '/images/experience-venue.jpg';
+                      }
+                    }}
                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />
                   <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-deep-black/90 via-deep-black/15 to-transparent" />

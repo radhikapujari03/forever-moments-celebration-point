@@ -331,6 +331,13 @@ export function AdminGalleryPage() {
                     alt={item.title}
                     className="h-full w-full object-cover"
                     loading="lazy"
+                    decoding="async"
+                    onError={(e) => {
+                      if (!e.currentTarget.dataset.fallback) {
+                        e.currentTarget.dataset.fallback = '1';
+                        e.currentTarget.src = '/images/experience-venue.jpg';
+                      }
+                    }}
                   />
                   <span className="absolute top-3 left-3 rounded-full border border-champagne/30 bg-deep-black/80 px-2.5 py-0.5 text-[10px] font-medium text-champagne">
                     {item.category}

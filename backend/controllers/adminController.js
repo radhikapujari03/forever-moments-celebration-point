@@ -301,7 +301,8 @@ export const getAnalytics = asyncHandler(async (req, res) => {
     Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - (months - 1), 1)
   );
 
-  const [monthlyBookingRows, bookingSummaryRows, userSummaryRows] = await Promise.all([
+  const [monthlyBookingRows, bookingSummaryRows, userSummaryRows, crmSummaryRows] =
+    await Promise.all([
     Booking.aggregate([
       { $match: { createdAt: { $gte: rangeStart } } },
       {
@@ -378,6 +379,23 @@ export const getAnalytics = asyncHandler(async (req, res) => {
         },
       },
     ]),
+    Customer.aggregate([
+      {
+        $facet: {
+          total: [{ $count: 'count' }],
+          prior: [{ $match: { createdAt: { $lt: rangeStart } } }, { $count: 'count' }],
+          monthly: [
+            { $match: { createdAt: { $gte: rangeStart } } },
+            {
+              $group: {
+                _id: { year: { $year: '$createdAt' }, month: { $month: '$createdAt' } },
+                newCustomers: { $sum: 1 },
+              },
+            },
+          ],
+        },
+      },
+    ]),
   ]);
 
   const bookingFacet = bookingSummaryRows[0] || {};
@@ -387,9 +405,12 @@ export const getAnalytics = asyncHandler(async (req, res) => {
   const totalBookings = bookingFacet.totals?.[0]?.count || 0;
 
   const userFacet = userSummaryRows[0] || {};
-  const monthlyCustomerRows = userFacet.monthly || [];
-  const priorCustomerCount = userFacet.prior?.[0]?.count || 0;
-  const totalCustomers = userFacet.total?.[0]?.count || 0;
+  const crmFacet = crmSummaryRows[0] || {};
+  const useCrmSource = (crmFacet.total?.[0]?.count || 0) >= (userFacet.total?.[0]?.count || 0);
+  const activeCustomerFacet = useCrmSource ? crmFacet : userFacet;
+  const monthlyCustomerRows = activeCustomerFacet.monthly || [];
+  const priorCustomerCount = activeCustomerFacet.prior?.[0]?.count || 0;
+  const totalCustomers = activeCustomerFacet.total?.[0]?.count || 0;
 
   const bookingLookup = new Map(
     monthlyBookingRows.map((row) => [

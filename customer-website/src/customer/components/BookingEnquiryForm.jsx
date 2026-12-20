@@ -66,7 +66,8 @@ export function BookingEnquiryForm({
 
   const businessName =
     siteSettings?.businessName || 'Forever Moments Celebration Point';
-  const whatsappNumber = siteSettings?.whatsappNumber || '';
+  const whatsappNumber =
+    siteSettings?.whatsappNumber || siteSettings?.contactNumber || '';
 
   const whatsappMessage = useMemo(() => {
     const record = submittedRecord || values;

@@ -41,6 +41,12 @@ export const GalleryCard = memo(function GalleryCard({
             alt={alt}
             loading="lazy"
             decoding="async"
+            onError={(e) => {
+              if (!e.currentTarget.dataset.fallback) {
+                e.currentTarget.dataset.fallback = '1';
+                e.currentTarget.src = '/images/experience-venue.jpg';
+              }
+            }}
             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
         ) : (
