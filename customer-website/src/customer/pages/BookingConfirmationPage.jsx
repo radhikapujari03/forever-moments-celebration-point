@@ -152,7 +152,7 @@ export function BookingConfirmationPage() {
   }
 
   const privateStatusUrl = accessToken
-    ? `${window.location.origin}/booking/status/${encodeURIComponent(accessToken)}`
+    ? `${window.location.origin}/booking/status?token=${encodeURIComponent(accessToken)}`
     : '';
 
   const copyText = async (value, setFlag) => {
