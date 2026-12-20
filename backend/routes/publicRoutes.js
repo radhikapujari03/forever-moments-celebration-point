@@ -48,30 +48,41 @@ const bookingAliases = {
   customerMessage: ['notes', 'additionalRequirements'],
 };
 
+function cacheControl(headerValue) {
+  return (_req, res, next) => {
+    res.set('Cache-Control', headerValue);
+    next();
+  };
+}
+
+const cacheCatalog = cacheControl('public, max-age=30, stale-while-revalidate=120');
+const noStore = cacheControl('no-store');
+
 // Public read endpoints — strictly zero auth & zero private customer records
-router.get('/settings', getPublicSettings);
-router.get('/facilities', getPublicFacilities);
+router.get('/settings', cacheCatalog, getPublicSettings);
+router.get('/facilities', cacheCatalog, getPublicFacilities);
 
-router.get('/packages', listPackages);
-router.get('/packages/:id', validateObjectIdParam('id'), getPackage);
+router.get('/packages', cacheCatalog, listPackages);
+router.get('/packages/:id', cacheCatalog, validateObjectIdParam('id'), getPackage);
 
-router.get('/add-ons', listAddOns);
-router.get('/add-ons/:id', validateObjectIdParam('id'), getAddOn);
+router.get('/add-ons', cacheCatalog, listAddOns);
+router.get('/add-ons/:id', cacheCatalog, validateObjectIdParam('id'), getAddOn);
 
-router.get('/gallery', listGallery);
-router.get('/gallery/categories', listGalleryCategories);
-router.get('/gallery/:id', validateObjectIdParam('id'), getGalleryItem);
+router.get('/gallery', cacheCatalog, listGallery);
+router.get('/gallery/categories', cacheCatalog, listGalleryCategories);
+router.get('/gallery/:id', cacheCatalog, validateObjectIdParam('id'), getGalleryItem);
 
-router.get('/reviews', listReviews);
-router.get('/reviews/summary', getReviewSummary);
+router.get('/reviews', cacheCatalog, listReviews);
+router.get('/reviews/summary', cacheCatalog, getReviewSummary);
 router.post('/reviews', validateBody(createReviewSchema), createReview);
 
-router.get('/availability', getDayAvailability);
-router.get('/availability/config', getBusinessConfig);
-router.get('/availability/dates', getAvailableDates);
-router.get('/availability/month', getMonthAvailability);
+router.get('/availability', noStore, getDayAvailability);
+router.get('/availability/config', cacheCatalog, getBusinessConfig);
+router.get('/availability/dates', noStore, getAvailableDates);
+router.get('/availability/month', noStore, getMonthAvailability);
 router.post(
   '/availability/check',
+  noStore,
   validateBody(availabilityCheckSchema),
   checkAvailability
 );
@@ -84,7 +95,7 @@ router.post(
   validateBody(createBookingSchema),
   createBooking
 );
-router.get('/bookings/access/:token', getBookingByAccessToken);
+router.get('/bookings/access/:token', noStore, getBookingByAccessToken);
 
 router.post(
   '/enquiries',

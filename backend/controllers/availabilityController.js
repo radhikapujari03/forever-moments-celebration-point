@@ -38,7 +38,7 @@ async function resolvePackage(packageId) {
     ]);
   }
 
-  const pkg = await Package.findById(packageId);
+  const pkg = await Package.findById(packageId).lean();
   if (!pkg || !pkg.isActive) {
     throw new ApiError(404, 'Package not found or inactive');
   }

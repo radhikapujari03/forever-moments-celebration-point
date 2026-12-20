@@ -8,6 +8,17 @@ import {
 } from '../utils/timeSlot.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+const SETTINGS_CACHE_TTL_MS = 30 * 1000;
+
+let cachedSettings = null;
+let cacheExpiresAt = 0;
+let inflightSettingsLoad = null;
+
+export function invalidateBusinessSettingsCache() {
+  cachedSettings = null;
+  cacheExpiresAt = 0;
+  inflightSettingsLoad = null;
+}
 
 export const DEFAULT_BUSINESS_SETTINGS = Object.freeze({
   key: 'default',
@@ -47,18 +58,48 @@ export const DEFAULT_BUSINESS_SETTINGS = Object.freeze({
  * defaults on first use. Nothing invents hours at request time: the admin
  * document is always the source of truth once it exists.
  */
-export async function getBusinessSettings() {
-  const settings = await BusinessSettings.findOneAndUpdate(
-    { key: 'default' },
-    { $setOnInsert: { ...DEFAULT_BUSINESS_SETTINGS } },
-    { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }
-  );
-
-  if (!settings) {
-    throw new ApiError(500, 'Business settings could not be loaded');
+export async function getBusinessSettings({ bypassCache = false } = {}) {
+  const now = Date.now();
+  if (!bypassCache && cachedSettings && now < cacheExpiresAt) {
+    return cachedSettings;
   }
 
-  return settings;
+  if (!bypassCache && inflightSettingsLoad) {
+    return inflightSettingsLoad;
+  }
+
+  const loadPromise = (async () => {
+    let settings = await BusinessSettings.findOne({ key: 'default' });
+    if (!settings) {
+      settings = await BusinessSettings.findOneAndUpdate(
+        { key: 'default' },
+        { $setOnInsert: { ...DEFAULT_BUSINESS_SETTINGS } },
+        { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }
+      );
+    }
+
+    if (!settings) {
+      throw new ApiError(500, 'Business settings could not be loaded');
+    }
+
+    if (!bypassCache) {
+      cachedSettings = settings;
+      cacheExpiresAt = Date.now() + SETTINGS_CACHE_TTL_MS;
+    }
+
+    return settings;
+  })();
+
+  if (bypassCache) {
+    return loadPromise;
+  }
+
+  inflightSettingsLoad = loadPromise;
+  try {
+    return await loadPromise;
+  } finally {
+    inflightSettingsLoad = null;
+  }
 }
 
 export function dateKey(dateInput) {

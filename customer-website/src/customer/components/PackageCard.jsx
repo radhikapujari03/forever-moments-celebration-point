@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import { Check, Clock, Crown, Heart, Sparkles, Users } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useLanguage } from '../../hooks/useLanguage';
@@ -41,7 +41,7 @@ const THEME_STYLES = {
   },
 };
 
-export function PackageCard({
+export const PackageCard = memo(function PackageCard({
   pkg,
   onBookNow,
   viewDetailsTo = '/packages',
@@ -207,6 +207,6 @@ export function PackageCard({
       </div>
     </motion.article>
   );
-}
+});
 
 export default PackageCard;

@@ -1,6 +1,21 @@
 import api, { getApiOrigin } from './adminApi';
+import { invalidatePublicCatalogCache } from './publicService';
 
-export function resolveBackendAssetUrl(url = '') {
+function optimizeCloudinaryUrl(url, width) {
+  if (!url.includes('res.cloudinary.com') || !url.includes('/image/upload/')) {
+    return url;
+  }
+  const [prefix, rest] = url.split('/image/upload/');
+  if (!rest || rest.includes('f_auto') || rest.includes('q_auto')) {
+    return url;
+  }
+  const transforms = ['f_auto', 'q_auto', width ? `w_${width},c_limit` : null]
+    .filter(Boolean)
+    .join(',');
+  return `${prefix}/image/upload/${transforms}/${rest}`;
+}
+
+export function resolveBackendAssetUrl(url = '', options = {}) {
   if (!url) return '';
   if (
     url.startsWith('http://') ||
@@ -8,7 +23,7 @@ export function resolveBackendAssetUrl(url = '') {
     url.startsWith('data:') ||
     url.startsWith('blob:')
   ) {
-    return url;
+    return optimizeCloudinaryUrl(url, options.width);
   }
   if (url.startsWith('/uploads/')) {
     const origin = getApiOrigin();
@@ -94,24 +109,33 @@ export function fetchAdminPackages() {
   });
 }
 
-export function createAdminPackage(payload) {
-  return api.post('/admin/packages', payload);
+export async function createAdminPackage(payload) {
+  const res = await api.post('/admin/packages', payload);
+  invalidatePublicCatalogCache('packages');
+  return res;
 }
 
-export function updateAdminPackage(id, payload) {
-  return api.put(`/admin/packages/${encodeURIComponent(id)}`, payload);
+export async function updateAdminPackage(id, payload) {
+  const res = await api.put(`/admin/packages/${encodeURIComponent(id)}`, payload);
+  invalidatePublicCatalogCache('packages');
+  return res;
 }
 
-export function deleteAdminPackage(id) {
-  return api.delete(`/admin/packages/${encodeURIComponent(id)}`);
+export async function deleteAdminPackage(id) {
+  const res = await api.delete(`/admin/packages/${encodeURIComponent(id)}`);
+  invalidatePublicCatalogCache('packages');
+  return res;
 }
 
 export function fetchAdminAddOns() {
   return api.get('/admin/add-ons', { params: { includeInactive: true, limit: 100 } });
 }
 
-export function updateAdminAddOn(id, payload) {
-  return api.patch(`/admin/add-ons/${encodeURIComponent(id)}`, payload);
+export async function updateAdminAddOn(id, payload) {
+  const res = await api.patch(`/admin/add-ons/${encodeURIComponent(id)}`, payload);
+  invalidatePublicCatalogCache('add-ons');
+  invalidatePublicCatalogCache('facilities');
+  return res;
 }
 
 // Gallery & Media
@@ -137,16 +161,22 @@ export function deleteMediaImage(publicId) {
   return api.delete('/admin/media', { data: { publicId } });
 }
 
-export function createAdminGalleryItem(payload) {
-  return api.post('/admin/gallery', payload);
+export async function createAdminGalleryItem(payload) {
+  const res = await api.post('/admin/gallery', payload);
+  invalidatePublicCatalogCache('gallery');
+  return res;
 }
 
-export function updateAdminGalleryItem(id, payload) {
-  return api.patch(`/admin/gallery/${encodeURIComponent(id)}`, payload);
+export async function updateAdminGalleryItem(id, payload) {
+  const res = await api.patch(`/admin/gallery/${encodeURIComponent(id)}`, payload);
+  invalidatePublicCatalogCache('gallery');
+  return res;
 }
 
-export function deleteAdminGalleryItem(id) {
-  return api.delete(`/admin/gallery/${encodeURIComponent(id)}`);
+export async function deleteAdminGalleryItem(id) {
+  const res = await api.delete(`/admin/gallery/${encodeURIComponent(id)}`);
+  invalidatePublicCatalogCache('gallery');
+  return res;
 }
 
 // Enquiries
@@ -171,12 +201,18 @@ export function fetchAdminReviewSummary() {
   return api.get('/admin/reviews/summary');
 }
 
-export function updateAdminReview(id, payload) {
-  return api.patch(`/admin/reviews/${encodeURIComponent(id)}/approval`, payload);
+export async function updateAdminReview(id, payload) {
+  const res = await api.patch(`/admin/reviews/${encodeURIComponent(id)}/approval`, payload);
+  invalidatePublicCatalogCache('reviews');
+  invalidatePublicCatalogCache('review-summary');
+  return res;
 }
 
-export function deleteAdminReview(id) {
-  return api.delete(`/admin/reviews/${encodeURIComponent(id)}`);
+export async function deleteAdminReview(id) {
+  const res = await api.delete(`/admin/reviews/${encodeURIComponent(id)}`);
+  invalidatePublicCatalogCache('reviews');
+  invalidatePublicCatalogCache('review-summary');
+  return res;
 }
 
 // Settings
@@ -184,6 +220,9 @@ export function fetchAdminSettings() {
   return api.get('/admin/settings');
 }
 
-export function updateAdminSettings(payload) {
-  return api.put('/admin/settings', payload);
+export async function updateAdminSettings(payload) {
+  const res = await api.put('/admin/settings', payload);
+  invalidatePublicCatalogCache('settings');
+  invalidatePublicCatalogCache('availability-config');
+  return res;
 }

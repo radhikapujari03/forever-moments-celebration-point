@@ -1,7 +1,8 @@
+import { memo } from 'react';
 import { Sparkles } from 'lucide-react';
 import { motion } from 'framer-motion';
 
-export function FacilityCard({
+export const FacilityCard = memo(function FacilityCard({
   title,
   description,
   icon: Icon = Sparkles,
@@ -67,6 +68,6 @@ export function FacilityCard({
       </div>
     </motion.article>
   );
-}
+});
 
 export default FacilityCard;

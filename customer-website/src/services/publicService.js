@@ -2,7 +2,21 @@ import api, { getApiOrigin } from './api';
 
 const CONFIRMATION_STORAGE_KEY = 'fm_customer_last_booking';
 
-export function resolveBackendAssetUrl(url = '') {
+function optimizeCloudinaryUrl(url, width) {
+  if (!url.includes('res.cloudinary.com') || !url.includes('/image/upload/')) {
+    return url;
+  }
+  const [prefix, rest] = url.split('/image/upload/');
+  if (!rest || rest.includes('f_auto') || rest.includes('q_auto')) {
+    return url;
+  }
+  const transforms = ['f_auto', 'q_auto', width ? `w_${width},c_limit` : null]
+    .filter(Boolean)
+    .join(',');
+  return `${prefix}/image/upload/${transforms}/${rest}`;
+}
+
+export function resolveBackendAssetUrl(url = '', options = {}) {
   if (!url) return '';
   if (
     url.startsWith('http://') ||
@@ -10,7 +24,7 @@ export function resolveBackendAssetUrl(url = '') {
     url.startsWith('data:') ||
     url.startsWith('blob:')
   ) {
-    return url;
+    return optimizeCloudinaryUrl(url, options.width);
   }
   if (url.startsWith('/uploads')) {
     const origin = getApiOrigin();
@@ -19,40 +33,132 @@ export function resolveBackendAssetUrl(url = '') {
   return url;
 }
 
-export function fetchPublicSettings() {
-  return api.get('/public/settings');
+const CATALOG_CACHE_TTL_MS = 60 * 1000;
+const SHORT_CACHE_TTL_MS = 30 * 1000;
+const publicResponseCache = new Map();
+
+function buildCacheKey(prefix, params) {
+  if (!params || Object.keys(params).length === 0) return prefix;
+  const sortedEntries = Object.entries(params)
+    .filter(([, value]) => value !== undefined && value !== '')
+    .sort(([a], [b]) => a.localeCompare(b));
+  return `${prefix}:${JSON.stringify(sortedEntries)}`;
+}
+
+function cachedGet(key, fetcher, ttlMs = CATALOG_CACHE_TTL_MS, { force = false } = {}) {
+  const now = Date.now();
+  const entry = publicResponseCache.get(key);
+
+  if (!force && entry) {
+    if (entry.promise) return entry.promise;
+    if (entry.expiresAt > now) {
+      return Promise.resolve(entry.value);
+    }
+  }
+
+  const promise = Promise.resolve()
+    .then(fetcher)
+    .then((data) => {
+      publicResponseCache.set(key, {
+        value: data,
+        expiresAt: Date.now() + ttlMs,
+        promise: null,
+      });
+      return data;
+    })
+    .catch((error) => {
+      if (publicResponseCache.get(key)?.promise === promise) {
+        publicResponseCache.delete(key);
+      }
+      throw error;
+    });
+
+  publicResponseCache.set(key, { promise, expiresAt: 0, value: null });
+  return promise;
+}
+
+export function invalidatePublicCatalogCache(prefix = '') {
+  if (!prefix) {
+    publicResponseCache.clear();
+    return;
+  }
+  for (const key of publicResponseCache.keys()) {
+    if (key === prefix || key.startsWith(`${prefix}:`)) {
+      publicResponseCache.delete(key);
+    }
+  }
+}
+
+export function fetchPublicSettings(options = {}) {
+  return cachedGet(
+    'settings',
+    () => api.get('/public/settings'),
+    CATALOG_CACHE_TTL_MS,
+    options
+  );
 }
 
 export function fetchFacilities() {
-  return api.get('/public/facilities');
+  return cachedGet(
+    'facilities',
+    () => api.get('/public/facilities'),
+    CATALOG_CACHE_TTL_MS
+  );
 }
 
 export function fetchPackages(params = { limit: 50, sort: 'price' }) {
-  return api.get('/public/packages', { params });
+  return cachedGet(
+    buildCacheKey('packages', params),
+    () => api.get('/public/packages', { params }),
+    CATALOG_CACHE_TTL_MS
+  );
 }
 
 export function fetchAddOns() {
-  return api.get('/public/add-ons', { params: { limit: 100 } });
+  return cachedGet(
+    'add-ons',
+    () => api.get('/public/add-ons', { params: { limit: 100 } }),
+    CATALOG_CACHE_TTL_MS
+  );
 }
 
 export function fetchGallery(params = { limit: 100 }) {
-  return api.get('/public/gallery', { params });
+  return cachedGet(
+    buildCacheKey('gallery', params),
+    () => api.get('/public/gallery', { params }),
+    CATALOG_CACHE_TTL_MS
+  );
 }
 
 export function fetchReviews(params = { limit: 20 }) {
-  return api.get('/public/reviews', { params });
+  return cachedGet(
+    buildCacheKey('reviews', params),
+    () => api.get('/public/reviews', { params }),
+    SHORT_CACHE_TTL_MS
+  );
 }
 
 export function fetchReviewSummary() {
-  return api.get('/public/reviews/summary');
+  return cachedGet(
+    'review-summary',
+    () => api.get('/public/reviews/summary'),
+    SHORT_CACHE_TTL_MS
+  );
 }
 
-export function submitReview(payload) {
-  return api.post('/public/reviews', payload);
+export async function submitReview(payload) {
+  const res = await api.post('/public/reviews', payload);
+  invalidatePublicCatalogCache('reviews');
+  invalidatePublicCatalogCache('review-summary');
+  return res;
 }
 
 export function fetchAvailabilityConfig() {
-  return api.get('/public/availability/config');
+  return cachedGet(
+    'availability-config',
+    () => api.get('/public/availability/config'),
+    SHORT_CACHE_TTL_MS
+  );
 }
 
 export function fetchMonthAvailability(params) {

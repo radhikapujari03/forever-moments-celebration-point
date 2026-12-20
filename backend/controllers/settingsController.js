@@ -1,6 +1,7 @@
 import { logAdminAction } from '../services/adminAuditService.js';
 import {
   getBusinessSettings,
+  invalidateBusinessSettingsCache,
   toPublicBusinessSettings,
 } from '../services/businessSettingsService.js';
 import { deleteMediaImage } from '../services/mediaService.js';
@@ -80,7 +81,7 @@ export const updateBusinessSettings = asyncHandler(async (req, res) => {
     throw new ApiError(400, 'No valid fields were provided for the update');
   }
 
-  const settings = await getBusinessSettings();
+  const settings = await getBusinessSettings({ bypassCache: true });
   const previousLogoPublicId = settings.logoPublicId;
   const previousHeroPublicId = settings.heroImagePublicId;
 
@@ -91,6 +92,7 @@ export const updateBusinessSettings = asyncHandler(async (req, res) => {
 
   validateSettingsConsistency(settings);
   await settings.save();
+  invalidateBusinessSettingsCache();
 
   if (previousLogoPublicId && previousLogoPublicId !== settings.logoPublicId) {
     await deleteMediaImage(previousLogoPublicId).catch(() => {});
@@ -114,13 +116,14 @@ export const updateBusinessSettings = asyncHandler(async (req, res) => {
 });
 
 export const resetBusinessSettings = asyncHandler(async (req, res) => {
-  const settings = await getBusinessSettings();
+  const settings = await getBusinessSettings({ bypassCache: true });
   // Preserve the document but clear the admin overrides is not meaningful
   // without knowing previous values; expose deletion of holidays/days instead.
   settings.weeklyClosedDays = [];
   settings.holidays = [];
   settings.isAcceptingBookings = true;
   await settings.save();
+  invalidateBusinessSettingsCache();
 
   await logAdminAction({
     admin: req.user,

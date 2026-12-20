@@ -1,11 +1,13 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
 import { Expand, RefreshCw } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useAppContext } from '../../hooks/useAppContext';
 import { useLanguage } from '../../hooks/useLanguage';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import { fetchGallery, resolveBackendAssetUrl } from '../../services/publicService';
-import { Alert, Button, LightboxModal, SectionHeading } from '../components';
+import { Alert, Button, SectionHeading } from '../components';
+
+const LightboxModal = lazy(() => import('../components/LightboxModal'));
 
 export function GalleryPage({ onBookNow }) {
   const { tr } = useLanguage();
@@ -37,7 +39,7 @@ export function GalleryPage({ onBookNow }) {
       setItems(
         raw.map((item, idx) => ({
           id: item._id,
-          src: resolveBackendAssetUrl(item.imageUrl),
+          src: resolveBackendAssetUrl(item.imageUrl, { width: 900 }),
           alt: item.description || item.title,
           title: item.title,
           category: item.category,
@@ -246,12 +248,16 @@ export function GalleryPage({ onBookNow }) {
         </div>
       </section>
 
-      <LightboxModal
-        items={filteredItems}
-        activeIndex={lightboxIndex}
-        onClose={() => setLightboxIndex(null)}
-        onNavigate={setLightboxIndex}
-      />
+      {lightboxIndex !== null && (
+        <Suspense fallback={null}>
+          <LightboxModal
+            items={filteredItems}
+            activeIndex={lightboxIndex}
+            onClose={() => setLightboxIndex(null)}
+            onNavigate={setLightboxIndex}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

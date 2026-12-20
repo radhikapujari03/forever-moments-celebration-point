@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Menu, Sparkles, X } from 'lucide-react';
 import { useAppContext } from '../../hooks/useAppContext';
 import { useScrolled } from '../../hooks/useScrolled';
+import { prefetchRoute } from '../../routes/routePages';
 import { resolveBackendAssetUrl } from '../../services/publicService';
 import { Button } from '../../components/Button';
 import { LanguageToggle } from '../../components/LanguageToggle';
@@ -37,7 +38,7 @@ export function Navbar({ onBookNow }) {
     ? t('brandShort')
     : brandTitle;
   const logoSrc = siteSettings?.logoUrl
-    ? resolveBackendAssetUrl(siteSettings.logoUrl)
+    ? resolveBackendAssetUrl(siteSettings.logoUrl, { width: 160 })
     : '';
 
   useEffect(() => {
@@ -67,6 +68,7 @@ export function Navbar({ onBookNow }) {
             <img
               src={logoSrc}
               alt={brandTitle}
+              decoding="async"
               className="h-9 w-9 shrink-0 rounded-full border border-champagne/50 object-cover sm:h-10 sm:w-10"
             />
           ) : (
@@ -93,6 +95,8 @@ export function Navbar({ onBookNow }) {
               key={item.to}
               to={item.to}
               end={item.to === '/'}
+              onMouseEnter={() => prefetchRoute(item.to)}
+              onFocus={() => prefetchRoute(item.to)}
               className={({ isActive }) =>
                 `whitespace-nowrap text-xs font-medium tracking-wide transition-colors xl:text-sm ${
                   isActive

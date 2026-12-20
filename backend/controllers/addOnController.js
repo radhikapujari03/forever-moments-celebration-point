@@ -32,10 +32,9 @@ export const listAddOns = asyncHandler(async (req, res) => {
   const searchFilter = buildRegexFilter(req.query.search, ['name', 'description', 'key']);
   if (searchFilter) filter.$or = searchFilter;
 
-  const [items, total] = await Promise.all([
-    AddOn.find(filter).sort('sortOrder name').skip(skip).limit(limit).lean(),
-    AddOn.countDocuments(filter),
-  ]);
+  const items = await AddOn.find(filter).sort('sortOrder name').skip(skip).limit(limit).lean();
+  const total =
+    skip === 0 && items.length < limit ? items.length : await AddOn.countDocuments(filter);
 
   res.status(200).json(
     new ApiResponse(
@@ -47,7 +46,7 @@ export const listAddOns = asyncHandler(async (req, res) => {
 });
 
 export const getAddOn = asyncHandler(async (req, res) => {
-  const addOn = await AddOn.findById(req.params.id);
+  const addOn = await AddOn.findById(req.params.id).lean();
   if (!addOn || (!addOn.isActive && req.user?.role !== 'admin')) {
     throw new ApiError(404, 'Add-on service not found');
   }

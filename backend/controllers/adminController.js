@@ -47,54 +47,84 @@ export const getDashboard = asyncHandler(async (_req, res) => {
   const inThirtyDays = new Date(today.getTime() + 30 * 24 * 60 * 60 * 1000);
 
   const [
-    totalUsers,
-    totalCustomers,
-    totalAdmins,
-    totalPackages,
-    activePackages,
-    totalBookings,
+    userRoleRows,
+    packageStatsRows,
     totalGallery,
-    totalEnquiries,
-    newEnquiries,
+    enquiryStatusRows,
     pendingReviews,
-    revenueRows,
-    upcomingBookings,
-    statusRows,
-    paymentRows,
-    recentBookings,
+    bookingFacetRows,
     distinctBookingPhones,
     customerRecordsCount,
   ] = await Promise.all([
-    User.countDocuments(),
-    User.countDocuments({ role: 'customer' }),
-    User.countDocuments({ role: 'admin' }),
-    Package.countDocuments(),
-    Package.countDocuments({ isActive: true }),
-    Booking.countDocuments(),
+    User.aggregate([{ $group: { _id: '$role', count: { $sum: 1 } } }]),
+    Package.aggregate([{ $group: { _id: '$isActive', count: { $sum: 1 } } }]),
     Gallery.countDocuments(),
-    Enquiry.countDocuments(),
-    Enquiry.countDocuments({ status: 'New' }),
+    Enquiry.aggregate([{ $group: { _id: '$status', count: { $sum: 1 } } }]),
     Review.countDocuments({ approvalStatus: 'Pending' }),
     Booking.aggregate([
-      { $match: { paymentStatus: 'Paid' } },
-      { $group: { _id: null, total: { $sum: '$totalAmount' } } },
+      {
+        $facet: {
+          totals: [{ $count: 'count' }],
+          paidRevenue: [
+            { $match: { paymentStatus: 'Paid' } },
+            { $group: { _id: null, total: { $sum: '$totalAmount' } } },
+          ],
+          upcoming: [
+            {
+              $match: {
+                bookingDate: { $gte: today, $lt: inThirtyDays },
+                bookingStatus: { $in: ['Pending', 'Confirmed'] },
+              },
+            },
+            { $count: 'count' },
+          ],
+          byStatus: [{ $group: { _id: '$bookingStatus', count: { $sum: 1 } } }],
+          byPayment: [{ $group: { _id: '$paymentStatus', count: { $sum: 1 } } }],
+          recent: [
+            { $sort: { createdAt: -1 } },
+            { $limit: 8 },
+            {
+              $project: {
+                bookingId: 1,
+                customerName: 1,
+                phoneNumber: 1,
+                occasion: 1,
+                selectedPackageName: 1,
+                bookingDate: 1,
+                startTime: 1,
+                bookingStatus: 1,
+                paymentStatus: 1,
+                totalAmount: 1,
+              },
+            },
+          ],
+        },
+      },
     ]),
-    Booking.countDocuments({
-      bookingDate: { $gte: today, $lt: inThirtyDays },
-      bookingStatus: { $in: ['Pending', 'Confirmed'] },
-    }),
-    Booking.aggregate([{ $group: { _id: '$bookingStatus', count: { $sum: 1 } } }]),
-    Booking.aggregate([{ $group: { _id: '$paymentStatus', count: { $sum: 1 } } }]),
-    Booking.find()
-      .select(
-        'bookingId customerName phoneNumber occasion selectedPackageName bookingDate startTime bookingStatus paymentStatus totalAmount'
-      )
-      .sort('-createdAt')
-      .limit(8)
-      .lean(),
     Booking.distinct('phoneNumber'),
     Customer.countDocuments(),
   ]);
+
+  const userRoleMap = mapCounts(userRoleRows);
+  const totalCustomers = userRoleMap.customer || 0;
+  const totalAdmins = userRoleMap.admin || 0;
+  const totalUsers = userRoleRows.reduce((sum, row) => sum + row.count, 0);
+
+  const packageStatsMap = mapCounts(packageStatsRows);
+  const activePackages = packageStatsMap.true || 0;
+  const totalPackages = packageStatsRows.reduce((sum, row) => sum + row.count, 0);
+
+  const enquiryMap = mapCounts(enquiryStatusRows);
+  const newEnquiries = enquiryMap.New || 0;
+  const totalEnquiries = enquiryStatusRows.reduce((sum, row) => sum + row.count, 0);
+
+  const facet = bookingFacetRows[0] || {};
+  const totalBookings = facet.totals?.[0]?.count || 0;
+  const upcomingBookings = facet.upcoming?.[0]?.count || 0;
+  const revenueRows = facet.paidRevenue || [];
+  const statusRows = facet.byStatus || [];
+  const paymentRows = facet.byPayment || [];
+  const recentBookings = facet.recent || [];
 
   const distinctPhoneKeys = new Set(
     distinctBookingPhones.map((phone) => normalizePhoneDigits(phone)).filter(Boolean)
@@ -134,24 +164,31 @@ export const getDashboard = asyncHandler(async (_req, res) => {
 });
 
 export const getBookingStats = asyncHandler(async (_req, res) => {
-  const [statusRows, paymentRows, packageRows, guestRows] = await Promise.all([
-    Booking.aggregate([{ $group: { _id: '$bookingStatus', count: { $sum: 1 } } }]),
-    Booking.aggregate([{ $group: { _id: '$paymentStatus', count: { $sum: 1 } } }]),
-    Booking.aggregate([
-      {
-        $group: {
-          _id: '$selectedPackageName',
-          count: { $sum: 1 },
-          revenue: { $sum: '$totalAmount' },
-        },
+  const [facetRows] = await Booking.aggregate([
+    {
+      $facet: {
+        byStatus: [{ $group: { _id: '$bookingStatus', count: { $sum: 1 } } }],
+        byPayment: [{ $group: { _id: '$paymentStatus', count: { $sum: 1 } } }],
+        byPackage: [
+          {
+            $group: {
+              _id: '$selectedPackageName',
+              count: { $sum: 1 },
+              revenue: { $sum: '$totalAmount' },
+            },
+          },
+          { $sort: { count: -1 } },
+          { $limit: 10 },
+        ],
+        guestAvg: [{ $group: { _id: null, averageGuests: { $avg: '$numberOfGuests' } } }],
       },
-      { $sort: { count: -1 } },
-      { $limit: 10 },
-    ]),
-    Booking.aggregate([
-      { $group: { _id: null, averageGuests: { $avg: '$numberOfGuests' } } },
-    ]),
+    },
   ]);
+
+  const statusRows = facetRows?.byStatus || [];
+  const paymentRows = facetRows?.byPayment || [];
+  const packageRows = facetRows?.byPackage || [];
+  const guestRows = facetRows?.guestAvg || [];
 
   const byStatus = fillCountMap(statusRows, BOOKING_STATUSES);
   const total = Object.values(byStatus).reduce((sum, count) => sum + count, 0);
@@ -264,16 +301,7 @@ export const getAnalytics = asyncHandler(async (req, res) => {
     Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - (months - 1), 1)
   );
 
-  const [
-    monthlyBookingRows,
-    monthlyCustomerRows,
-    priorCustomerCount,
-    packageRows,
-    statusRows,
-    paidSummaryRows,
-    totalBookings,
-    totalCustomers,
-  ] = await Promise.all([
+  const [monthlyBookingRows, bookingSummaryRows, userSummaryRows] = await Promise.all([
     Booking.aggregate([
       { $match: { createdAt: { $gte: rangeStart } } },
       {
@@ -296,44 +324,72 @@ export const getAnalytics = asyncHandler(async (req, res) => {
         },
       },
     ]),
+    Booking.aggregate([
+      {
+        $facet: {
+          totals: [{ $count: 'count' }],
+          byPackage: [
+            {
+              $group: {
+                _id: '$selectedPackageName',
+                bookings: { $sum: 1 },
+                confirmedBookings: {
+                  $sum: {
+                    $cond: [
+                      { $in: ['$bookingStatus', ['Confirmed', 'Completed']] },
+                      1,
+                      0,
+                    ],
+                  },
+                },
+                paidRevenue: {
+                  $sum: {
+                    $cond: [{ $eq: ['$paymentStatus', 'Paid'] }, '$totalAmount', 0],
+                  },
+                },
+              },
+            },
+            { $sort: { bookings: -1 } },
+            { $limit: 12 },
+          ],
+          byStatus: [{ $group: { _id: '$bookingStatus', count: { $sum: 1 } } }],
+          paidSummary: [
+            { $match: { paymentStatus: 'Paid' } },
+            { $group: { _id: null, revenue: { $sum: '$totalAmount' }, count: { $sum: 1 } } },
+          ],
+        },
+      },
+    ]),
     User.aggregate([
-      { $match: { role: 'customer', createdAt: { $gte: rangeStart } } },
+      { $match: { role: 'customer' } },
       {
-        $group: {
-          _id: { year: { $year: '$createdAt' }, month: { $month: '$createdAt' } },
-          newCustomers: { $sum: 1 },
+        $facet: {
+          total: [{ $count: 'count' }],
+          prior: [{ $match: { createdAt: { $lt: rangeStart } } }, { $count: 'count' }],
+          monthly: [
+            { $match: { createdAt: { $gte: rangeStart } } },
+            {
+              $group: {
+                _id: { year: { $year: '$createdAt' }, month: { $month: '$createdAt' } },
+                newCustomers: { $sum: 1 },
+              },
+            },
+          ],
         },
       },
     ]),
-    User.countDocuments({ role: 'customer', createdAt: { $lt: rangeStart } }),
-    Booking.aggregate([
-      {
-        $group: {
-          _id: '$selectedPackageName',
-          bookings: { $sum: 1 },
-          confirmedBookings: {
-            $sum: {
-              $cond: [{ $in: ['$bookingStatus', ['Confirmed', 'Completed']] }, 1, 0],
-            },
-          },
-          paidRevenue: {
-            $sum: {
-              $cond: [{ $eq: ['$paymentStatus', 'Paid'] }, '$totalAmount', 0],
-            },
-          },
-        },
-      },
-      { $sort: { bookings: -1 } },
-      { $limit: 12 },
-    ]),
-    Booking.aggregate([{ $group: { _id: '$bookingStatus', count: { $sum: 1 } } }]),
-    Booking.aggregate([
-      { $match: { paymentStatus: 'Paid' } },
-      { $group: { _id: null, revenue: { $sum: '$totalAmount' }, count: { $sum: 1 } } },
-    ]),
-    Booking.countDocuments(),
-    User.countDocuments({ role: 'customer' }),
   ]);
+
+  const bookingFacet = bookingSummaryRows[0] || {};
+  const packageRows = bookingFacet.byPackage || [];
+  const statusRows = bookingFacet.byStatus || [];
+  const paidSummaryRows = bookingFacet.paidSummary || [];
+  const totalBookings = bookingFacet.totals?.[0]?.count || 0;
+
+  const userFacet = userSummaryRows[0] || {};
+  const monthlyCustomerRows = userFacet.monthly || [];
+  const priorCustomerCount = userFacet.prior?.[0]?.count || 0;
+  const totalCustomers = userFacet.total?.[0]?.count || 0;
 
   const bookingLookup = new Map(
     monthlyBookingRows.map((row) => [

@@ -1,5 +1,6 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import compression from 'compression';
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express from 'express';
@@ -31,11 +32,19 @@ app.use(
   })
 );
 app.use(cors(corsOptions));
+app.use(compression({ threshold: 1024 }));
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 app.use(sanitizeMongoInput);
-app.use('/uploads', express.static(path.resolve(__dirname, 'uploads')));
+app.use(
+  '/uploads',
+  express.static(path.resolve(__dirname, 'uploads'), {
+    maxAge: '7d',
+    etag: true,
+    lastModified: true,
+  })
+);
 
 if (env.nodeEnv !== 'test') {
   app.use(morgan(env.nodeEnv === 'development' ? 'dev' : 'combined'));

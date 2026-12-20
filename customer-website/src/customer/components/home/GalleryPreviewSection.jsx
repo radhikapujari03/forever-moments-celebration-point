@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { RefreshCw } from 'lucide-react';
 import { useAppContext } from '../../../hooks/useAppContext';
 import { useLanguage } from '../../../hooks/useLanguage';
@@ -6,8 +6,9 @@ import { fetchGallery, resolveBackendAssetUrl } from '../../../services/publicSe
 import { Alert } from '../../../components/Alert';
 import { Button } from '../../../components/Button';
 import { GalleryCard } from '../GalleryCard';
-import { LightboxModal } from '../LightboxModal';
 import { SectionHeading } from '../SectionHeading';
+
+const LightboxModal = lazy(() => import('../LightboxModal'));
 
 export function GalleryPreviewSection() {
   const { siteSettings } = useAppContext();
@@ -26,7 +27,7 @@ export function GalleryPreviewSection() {
       setItems(
         fetched.map((item) => ({
           id: item._id,
-          src: resolveBackendAssetUrl(item.imageUrl),
+          src: resolveBackendAssetUrl(item.imageUrl, { width: 900 }),
           alt: item.description || item.title,
           title: item.title,
           category: item.category,
@@ -110,12 +111,16 @@ export function GalleryPreviewSection() {
         </div>
       </div>
 
-      <LightboxModal
-        items={items}
-        activeIndex={activeIndex}
-        onClose={() => setActiveIndex(null)}
-        onNavigate={setActiveIndex}
-      />
+      {activeIndex !== null && (
+        <Suspense fallback={null}>
+          <LightboxModal
+            items={items}
+            activeIndex={activeIndex}
+            onClose={() => setActiveIndex(null)}
+            onNavigate={setActiveIndex}
+          />
+        </Suspense>
+      )}
     </section>
   );
 }

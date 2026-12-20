@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { Clock, ExternalLink, Mail, MapPin, Phone, Share2, Sparkles } from 'lucide-react';
 import { useAppContext } from '../../hooks/useAppContext';
 import { useLanguage } from '../../hooks/useLanguage';
+import { prefetchRoute } from '../../routes/routePages';
 import { resolveBackendAssetUrl } from '../../services/publicService';
 import { formatTimeLabel } from '../../utils/format';
 
@@ -31,7 +32,7 @@ export function Footer() {
       'वाढदिवस, अ‍ॅनिव्हर्सरी आणि खास क्षण एका सुंदर खाजगी सेलिब्रेशन स्पेसमध्ये साजरे करा.'
     );
   const logoSrc = siteSettings?.logoUrl
-    ? resolveBackendAssetUrl(siteSettings.logoUrl)
+    ? resolveBackendAssetUrl(siteSettings.logoUrl, { width: 160 })
     : '';
   const phoneDisplay =
     siteSettings?.contactNumber || siteSettings?.whatsappNumber || '';
@@ -59,6 +60,8 @@ export function Footer() {
               <img
                 src={logoSrc}
                 alt={businessName}
+                loading="lazy"
+                decoding="async"
                 className="h-9 w-9 shrink-0 rounded-full border border-champagne/40 object-cover"
               />
             ) : (
@@ -82,6 +85,8 @@ export function Footer() {
               <li key={link.to}>
                 <Link
                   to={link.to}
+                  onMouseEnter={() => prefetchRoute(link.to)}
+                  onFocus={() => prefetchRoute(link.to)}
                   className="inline-flex min-h-[36px] items-center transition-colors hover:text-champagne"
                 >
                   {link.labelKey ? t(link.labelKey) : tr(link.label, link.mrLabel)}

@@ -46,10 +46,9 @@ export const listGallery = asyncHandler(async (req, res) => {
   const searchFilter = buildRegexFilter(req.query.search, ['title', 'description']);
   if (searchFilter) filter.$or = searchFilter;
 
-  const [items, total] = await Promise.all([
-    Gallery.find(filter).sort(sort).skip(skip).limit(limit).lean(),
-    Gallery.countDocuments(filter),
-  ]);
+  const items = await Gallery.find(filter).sort(sort).skip(skip).limit(limit).lean();
+  const total =
+    skip === 0 && items.length < limit ? items.length : await Gallery.countDocuments(filter);
 
   res.status(200).json(
     new ApiResponse(
@@ -76,7 +75,7 @@ export const listGalleryCategories = asyncHandler(async (req, res) => {
 });
 
 export const getGalleryItem = asyncHandler(async (req, res) => {
-  const item = await Gallery.findById(req.params.id);
+  const item = await Gallery.findById(req.params.id).lean();
   if (!item) {
     throw new ApiError(404, 'Gallery image not found');
   }

@@ -1,6 +1,7 @@
+import { memo } from 'react';
 import { motion } from 'framer-motion';
 
-export function SectionHeading({
+export const SectionHeading = memo(function SectionHeading({
   eyebrow,
   title,
   subtitle,
@@ -32,6 +33,6 @@ export function SectionHeading({
       )}
     </motion.div>
   );
-}
+});
 
 export default SectionHeading;

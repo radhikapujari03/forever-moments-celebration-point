@@ -1,7 +1,8 @@
+import { memo } from 'react';
 import { Expand, Image as ImageIcon } from 'lucide-react';
 import { motion } from 'framer-motion';
 
-export function GalleryCard({
+export const GalleryCard = memo(function GalleryCard({
   src,
   alt = 'Forever Moments Celebration Point setup',
   title,
@@ -71,6 +72,6 @@ export function GalleryCard({
       )}
     </motion.div>
   );
-}
+});
 
 export default GalleryCard;

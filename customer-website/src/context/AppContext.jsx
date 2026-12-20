@@ -39,7 +39,7 @@ export function AppProvider({ children }) {
 
   const refreshSiteSettings = useCallback(async () => {
     try {
-      const response = await fetchPublicSettings();
+      const response = await fetchPublicSettings({ force: true });
       if (response?.data?.settings) {
         setSiteSettings((prev) => ({ ...prev, ...response.data.settings }));
       }

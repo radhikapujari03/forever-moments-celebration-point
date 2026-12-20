@@ -10,7 +10,7 @@ export function HeroSection({ onBookNow }) {
   const { siteSettings } = useAppContext();
   const { tr, t } = useLanguage();
   const heroSrc = siteSettings?.heroImageUrl
-    ? resolveBackendAssetUrl(siteSettings.heroImageUrl)
+    ? resolveBackendAssetUrl(siteSettings.heroImageUrl, { width: 1600 })
     : MEDIA.heroCelebration;
   const businessName =
     siteSettings?.businessName || t('brandName');

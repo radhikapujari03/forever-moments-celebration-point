@@ -84,10 +84,9 @@ export const listPackages = asyncHandler(async (req, res) => {
   const searchFilter = buildRegexFilter(req.query.search, ['name', 'description']);
   if (searchFilter) filter.$or = searchFilter;
 
-  const [items, total] = await Promise.all([
-    Package.find(filter).sort(sort).skip(skip).limit(limit).lean(),
-    Package.countDocuments(filter),
-  ]);
+  const items = await Package.find(filter).sort(sort).skip(skip).limit(limit).lean();
+  const total =
+    skip === 0 && items.length < limit ? items.length : await Package.countDocuments(filter);
 
   res.status(200).json(
     new ApiResponse(
@@ -99,7 +98,7 @@ export const listPackages = asyncHandler(async (req, res) => {
 });
 
 export const getPackage = asyncHandler(async (req, res) => {
-  const pkg = await Package.findById(req.params.id);
+  const pkg = await Package.findById(req.params.id).lean();
   if (!pkg) {
     throw new ApiError(404, 'Package not found');
   }
