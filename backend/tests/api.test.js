@@ -1481,6 +1481,14 @@ test('booking engine: DB pricing, variants, holds, holidays and race safety', as
   assert.equal(heldBooking.status, 201);
   const heldBookingRef = heldBooking.body.data.booking.bookingId;
 
+  const heldDay = await request(
+    `/availability?date=${holdDate}&packageId=${standardPackageId}`
+  );
+  assert.equal(heldDay.status, 200);
+  const heldSlot = heldDay.body.data.slots.find((slot) => slot.startTime === '10:00');
+  assert.equal(heldSlot.available, false);
+  assert.equal(heldSlot.status, 'hold', 'active pending booking must mark slot status as hold');
+
   await Booking.updateOne(
     { bookingId: heldBookingRef },
     { $set: { holdExpiresAt: new Date(Date.now() - 60000) } }
@@ -1528,6 +1536,40 @@ test('booking engine: DB pricing, variants, holds, holidays and race safety', as
   });
   assert.equal(liveConfirmation.status, 200);
   assert.equal(liveConfirmation.body.data.booking.holdExpiresAt, null);
+
+  const confirmedDay = await request(
+    `/availability?date=${holdDate}&packageId=${standardPackageId}`
+  );
+  assert.equal(confirmedDay.status, 200);
+  const confirmedSlot = confirmedDay.body.data.slots.find((slot) => slot.startTime === '10:00');
+  assert.equal(confirmedSlot.available, false);
+  assert.equal(confirmedSlot.status, 'booked');
+
+  const zeroHoldSettings = await request('/settings', {
+    method: 'PATCH',
+    ...auth(adminToken),
+    body: { pendingHoldMinutes: 0 },
+  });
+  assert.equal(zeroHoldSettings.status, 200);
+
+  const zeroHoldBooking = await request('/bookings', {
+    method: 'POST',
+    body: {
+      customerName: 'Indefinite Hold Guest',
+      phoneNumber: '9876590019',
+      occasion: 'Birthday',
+      packageId: standardPackageId,
+      bookingDate: holdDate,
+      startTime: '12:00',
+      numberOfGuests: 2,
+    },
+  });
+  assert.equal(zeroHoldBooking.status, 201);
+  assert.equal(
+    zeroHoldBooking.body.data.booking.holdExpiresAt,
+    null,
+    'pendingHoldMinutes=0 must keep the slot held until admin review'
+  );
 
   // Admin-configured holidays close the calendar entirely.
   const holidaySettings = await request('/settings', {
@@ -1655,6 +1697,7 @@ test('booking engine: DB pricing, variants, holds, holidays and race safety', as
     forgedLegacyPrice.body.data.booking.bookingId,
     heldBookingRef,
     replacedBookingRef,
+    zeroHoldBooking.body.data.booking.bookingId,
     bufferBooking.body.data.booking.bookingId,
     raceA.status === 201
       ? raceA.body.data.booking.bookingId

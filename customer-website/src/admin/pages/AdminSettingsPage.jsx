@@ -825,7 +825,11 @@ export function AdminSettingsPage() {
                     className={fieldClassName}
                   />
                 </FormField>
-                <FormField label="Pending Hold Policy (mins)" htmlFor="s-hold">
+                <FormField
+                  label="Pending Hold Policy (mins)"
+                  htmlFor="s-hold"
+                  hint="0 = hold while Pending until reviewed; 1440 = 24 hours"
+                >
                   <input
                     id="s-hold"
                     type="number"

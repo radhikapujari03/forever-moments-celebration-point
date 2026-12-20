@@ -917,8 +917,12 @@ export function BookingPage() {
                                     </span>
                                     <span className="block text-[10px] opacity-80">
                                       {slot.available
-                                        ? `to ${formatTimeLabel(slot.endTime)}`
-                                        : slot.reason || 'Unavailable'}
+                                        ? `${tr('to', 'ते')} ${formatTimeLabel(slot.endTime)}`
+                                        : slot.status === 'hold' || slot.reason === 'hold'
+                                          ? tr('Temporary hold', 'तात्पुरते राखीव')
+                                          : slot.status === 'booked'
+                                            ? tr('Booked', 'बुक झालेले')
+                                            : slot.reason || tr('Unavailable', 'अनुपलब्ध')}
                                     </span>
                                   </button>
                                 );
@@ -926,11 +930,32 @@ export function BookingPage() {
                             </div>
                             <p className="mt-3 text-[11px] text-muted-text">
                               {dayData.bufferMinutes > 0
-                                ? `Includes ${dayData.bufferMinutes}-minute preparation buffer between celebrations. `
+                                ? tr(
+                                    `Includes ${dayData.bufferMinutes}-minute preparation buffer between celebrations. `,
+                                    `दोन कार्यक्रमांच्या दरम्यान ${dayData.bufferMinutes} मिनिटांचा तयारीसाठी अवधी राखीव असतो. `
+                                  )
                                 : ''}
                               {dayData.pendingHoldMinutes > 0
-                                ? `Pending requests hold slots temporarily for ${dayData.pendingHoldMinutes} minutes while our team confirms.`
-                                : 'Only confirmed bookings block slots permanently.'}
+                                ? dayData.pendingHoldMinutes % 60 === 0 &&
+                                  dayData.pendingHoldMinutes >= 60
+                                  ? tr(
+                                      `Pending requests hold slots temporarily for ${
+                                        dayData.pendingHoldMinutes / 60
+                                      } hour${
+                                        dayData.pendingHoldMinutes / 60 === 1 ? '' : 's'
+                                      } while our team confirms.`,
+                                      `प्रलंबित विनंत्या पुष्टी होईपर्यंत ${
+                                        dayData.pendingHoldMinutes / 60
+                                      } तासांसाठी स्लॉट तात्पुरते राखीव ठेवतात.`
+                                    )
+                                  : tr(
+                                      `Pending requests hold slots temporarily for ${dayData.pendingHoldMinutes} minutes while our team confirms.`,
+                                      `प्रलंबित विनंत्या पुष्टी होईपर्यंत ${dayData.pendingHoldMinutes} मिनिटांसाठी स्लॉट तात्पुरते राखीव ठेवतात.`
+                                    )
+                                : tr(
+                                    'Pending requests and confirmed bookings block slots until reviewed by our team.',
+                                    'प्रलंबित विनंत्या आणि निश्चित बुकिंग्ज आमच्या टीमच्या पुनरावलोकनापर्यंत स्लॉट आरक्षित ठेवतात.'
+                                  )}
                             </p>
                           </>
                         ) : (

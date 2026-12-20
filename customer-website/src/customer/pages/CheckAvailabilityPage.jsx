@@ -389,13 +389,25 @@ export function CheckAvailabilityPage() {
                 <div className="mt-6 space-y-3 border-t border-charcoal-border pt-5">
                   <p className="text-xs leading-relaxed text-muted-text">
                     {availabilityConfig.pendingHoldMinutes > 0
-                      ? tr(
-                          `Pending booking enquiries hold slots for ${availabilityConfig.pendingHoldMinutes} minutes while our team reviews them.`,
-                          `प्रलंबित बुकिंग चौकशांसाठी स्लॉट ${availabilityConfig.pendingHoldMinutes} मिनिटांपर्यंत तात्पुरते राखीव ठेवले जातात.`
-                        )
+                      ? availabilityConfig.pendingHoldMinutes % 60 === 0 &&
+                        availabilityConfig.pendingHoldMinutes >= 60
+                        ? tr(
+                            `Pending booking enquiries hold slots for ${
+                              availabilityConfig.pendingHoldMinutes / 60
+                            } hour${
+                              availabilityConfig.pendingHoldMinutes / 60 === 1 ? '' : 's'
+                            } while our team reviews them.`,
+                            `प्रलंबित बुकिंग चौकशांसाठी स्लॉट ${
+                              availabilityConfig.pendingHoldMinutes / 60
+                            } तासांपर्यंत तात्पुरते राखीव ठेवले जातात.`
+                          )
+                        : tr(
+                            `Pending booking enquiries hold slots for ${availabilityConfig.pendingHoldMinutes} minutes while our team reviews them.`,
+                            `प्रलंबित बुकिंग चौकशांसाठी स्लॉट ${availabilityConfig.pendingHoldMinutes} मिनिटांपर्यंत तात्पुरते राखीव ठेवले जातात.`
+                          )
                       : tr(
-                          'Confirmed bookings block slots permanently.',
-                          'निश्चित झालेले बुकिंग्ज स्लॉट कायमस्वरूपी आरक्षित करतात.'
+                          'Pending enquiries and confirmed bookings block slots until reviewed by our team.',
+                          'प्रलंबित चौकशा आणि निश्चित बुकिंग्ज आमच्या टीमच्या पुनरावलोकनापर्यंत स्लॉट आरक्षित ठेवतात.'
                         )}
                   </p>
                   <Button

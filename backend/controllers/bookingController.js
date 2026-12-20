@@ -144,7 +144,8 @@ export const createBooking = asyncHandler(async (req, res) => {
     additionalServices,
   });
 
-  const holdExpiresAt = new Date(Date.now() + getPendingHoldMilliseconds(settings));
+  const holdMs = getPendingHoldMilliseconds(settings);
+  const holdExpiresAt = holdMs > 0 ? new Date(Date.now() + holdMs) : null;
   const privateAccessToken = crypto.randomBytes(24).toString('hex');
   const accessTokenHash = hashAccessToken(privateAccessToken);
   const accessTokenExpiresAt = computeAccessTokenExpiry(bookingDate);

@@ -68,15 +68,25 @@ export function expandBookingRange(booking, bufferMinutes = 0) {
   };
 }
 
+export function findSlotBlocker(startTime, endTime, bookings, bufferMinutes = 0) {
+  if (parseTimeToMinutes(endTime) <= parseTimeToMinutes(startTime)) {
+    return null;
+  }
+
+  return (
+    bookings.find((booking) => {
+      const range = expandBookingRange(booking, bufferMinutes);
+      return doTimeRangesOverlap(startTime, endTime, range.startTime, range.endTime);
+    }) || null
+  );
+}
+
 export function isSlotFree(startTime, endTime, bookings, bufferMinutes = 0) {
   if (parseTimeToMinutes(endTime) <= parseTimeToMinutes(startTime)) {
     return false;
   }
 
-  return !bookings.some((booking) => {
-    const range = expandBookingRange(booking, bufferMinutes);
-    return doTimeRangesOverlap(startTime, endTime, range.startTime, range.endTime);
-  });
+  return !findSlotBlocker(startTime, endTime, bookings, bufferMinutes);
 }
 
 function currentVenueMinutes(now, settings) {
@@ -110,14 +120,27 @@ export function generateDaySlots({ date, durationMinutes, settings, bookings, no
   for (let start = openMinutes; start + durationMinutes <= closeMinutes; start += step) {
     const startTime = formatMinutesToTime(start);
     const endTime = formatMinutesToTime(start + durationMinutes);
-    const free = isSlotFree(startTime, endTime, bookings, buffer);
+    const blocker = findSlotBlocker(startTime, endTime, bookings, buffer);
+    const free = !blocker;
     const tooSoon = isToday && start < earliestStart;
+    const blockerStatus = blocker
+      ? blocker.bookingStatus === 'Pending'
+        ? 'hold'
+        : 'booked'
+      : null;
 
     slots.push({
       startTime,
       endTime,
       available: free && !tooSoon,
-      reason: !free ? 'Already booked' : tooSoon ? 'Too soon for today' : null,
+      status: blockerStatus || (tooSoon ? 'closed' : 'available'),
+      reason: blocker
+        ? blockerStatus === 'hold'
+          ? 'Temporarily held (pending confirmation)'
+          : 'Already booked'
+        : tooSoon
+          ? 'Too soon for today'
+          : null,
     });
   }
 

@@ -83,7 +83,10 @@ export const env = {
     closeTime: process.env.BUSINESS_CLOSE_TIME || '22:00',
     slotIntervalMinutes: Number(process.env.BUSINESS_SLOT_INTERVAL_MINUTES) || 60,
     bufferMinutes: Number(process.env.BUSINESS_BUFFER_MINUTES) || 0,
-    pendingHoldMinutes: Number(process.env.BUSINESS_PENDING_HOLD_MINUTES) || 30,
+    pendingHoldMinutes: Number.isFinite(Number(process.env.BUSINESS_PENDING_HOLD_MINUTES)) &&
+      process.env.BUSINESS_PENDING_HOLD_MINUTES !== ''
+      ? Math.max(0, Number(process.env.BUSINESS_PENDING_HOLD_MINUTES))
+      : 1440,
     bookingHorizonDays: Number(process.env.BUSINESS_BOOKING_HORIZON_DAYS) || 90,
     minNoticeMinutes: Number(process.env.BUSINESS_MIN_NOTICE_MINUTES) || 0,
     timezone: process.env.BUSINESS_TIMEZONE || 'Asia/Kolkata',

@@ -62,7 +62,7 @@ const businessSettingsSchema = new mongoose.Schema(
       type: Number,
       min: [0, 'Pending hold cannot be negative'],
       max: [10080, 'Pending hold cannot exceed 7 days'],
-      default: 30,
+      default: 1440,
     },
     bookingHorizonDays: {
       type: Number,
