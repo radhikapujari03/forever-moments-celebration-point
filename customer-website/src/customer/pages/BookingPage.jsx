@@ -19,6 +19,7 @@ import { Alert } from '../../components/Alert';
 import { Button } from '../../components/Button';
 import { FormField, fieldClassName } from '../../components/FormField';
 import { BookingCalendar } from '../components/booking/BookingCalendar';
+import { useLanguage } from '../../hooks/useLanguage';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import {
   checkSlotAvailability,
@@ -45,22 +46,16 @@ import { validateMobileNumber } from '../../utils/bookingWhatsApp';
 
 const OCCASIONS = ['Birthday', 'Anniversary', 'Couple Surprise', 'Group Celebration', 'Other'];
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const STEPS = [
-  { id: 1, label: 'Celebration' },
-  { id: 2, label: 'Date & time' },
-  { id: 3, label: 'Your details' },
-];
+function Stepper({ step, tr }) {
+  const steps = [
+    { id: 1, label: tr('Celebration', 'सेलिब्रेशन') },
+    { id: 2, label: tr('Date & time', 'तारीख आणि वेळ') },
+    { id: 3, label: tr('Your details', 'तुमचा तपशील') },
+  ];
 
-const currentMonthKey = () => new Date().toISOString().slice(0, 7);
-
-function clamp(value, min, max) {
-  return Math.min(Math.max(value, min), max);
-}
-
-function Stepper({ step }) {
   return (
     <ol className="grid grid-cols-3 gap-2 sm:gap-3">
-      {STEPS.map((item) => {
+      {steps.map((item) => {
         const state = step > item.id ? 'done' : step === item.id ? 'active' : 'todo';
         return (
           <li
@@ -99,10 +94,17 @@ function Stepper({ step }) {
 }
 
 export function BookingPage() {
+  const { language, t, tr } = useLanguage();
+
   usePageMeta({
-    title: 'Book Your Celebration | Forever Moments Celebration Point',
-    description:
+    title: tr(
+      'Book Your Celebration | Forever Moments Celebration Point',
+      'सेलिब्रेशन बुक करा | फॉरेव्हर मोमेंट्स सेलिब्रेशन पॉईंट'
+    ),
+    description: tr(
       'Choose a package, pick an available date and time slot, and reserve your Forever Moments celebration. Live availability and transparent package pricing.',
+      'पॅकेज निवडा, उपलब्ध तारीख व वेळ निवडा आणि तुमचे सेलिब्रेशन बुक करा.'
+    ),
   });
 
   const navigate = useNavigate();
@@ -404,8 +406,14 @@ export function BookingPage() {
   const guestError =
     selectedPackage && !guestsValid
       ? minGuests === maxGuests
-        ? `This package is exclusively for ${minGuests} guests.`
-        : `Enter between ${minGuests} and ${maxGuests} guests.`
+        ? tr(
+            `This package is exclusively for ${minGuests} guests.`,
+            `हे पॅकेज फक्त ${minGuests} पाहुण्यांसाठी आहे.`
+          )
+        : tr(
+            `Enter between ${minGuests} and ${maxGuests} guests.`,
+            `${minGuests} ते ${maxGuests} पाहुण्यांची संख्या टाका.`
+          )
       : '';
 
   const stepOneValid =
@@ -568,7 +576,7 @@ export function BookingPage() {
       <div className="flex min-h-[60vh] items-center justify-center px-4">
         <div className="flex flex-col items-center gap-3 text-sm text-muted-text">
           <div className="h-9 w-9 animate-spin rounded-full border-2 border-champagne/30 border-t-champagne" />
-          Preparing the live booking calendar…
+          {tr('Preparing the live booking calendar…', 'थेट बुकिंग कॅलेंडर लोड होत आहे…')}
         </div>
       </div>
     );
@@ -580,10 +588,10 @@ export function BookingPage() {
         <Alert variant="error">{setupError}</Alert>
         <div className="mt-5 flex gap-3">
           <Button to="/packages" variant="secondary">
-            Back to packages
+            {tr('Back to packages', 'पॅकेजेसकडे परत जा')}
           </Button>
           <Button onClick={() => window.location.reload()} variant="primary">
-            Try again
+            {tr('Try again', 'पुन्हा प्रयत्न करा')}
           </Button>
         </div>
       </div>
@@ -598,25 +606,27 @@ export function BookingPage() {
           className="inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-[0.16em] text-muted-text transition-colors hover:text-champagne"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          Back to packages
+          {tr('Back to packages', 'पॅकेजेसकडे परत जा')}
         </Link>
 
         <div className="mt-5 flex flex-col gap-2">
           <span className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-champagne">
             <Sparkles className="h-3.5 w-3.5" />
-            Live availability
+            {tr('Live availability', 'थेट उपलब्धता')}
           </span>
           <h1 className="font-display text-3xl font-semibold text-white sm:text-4xl">
-            Reserve Your Celebration
+            {tr('Reserve Your Celebration', 'तुमचे सेलिब्रेशन आरक्षित करा')}
           </h1>
           <p className="max-w-2xl text-sm leading-relaxed text-muted-text">
-            Your request is an enquiry until our team confirms it. Pending
-            requests hold the slot temporarily while we review the details.
+            {tr(
+              'Your request is an enquiry until our team confirms it. Pending requests hold the slot temporarily while we review the details.',
+              'आमच्या टीमच्या पुष्टीपर्यंत ही फक्त चौकशी असते. प्रलंबित विनंतीसाठी स्लॉट तात्पुरता राखीव ठेवला जातो.'
+            )}
           </p>
         </div>
 
         <div className="mt-7">
-          <Stepper step={step} />
+          <Stepper step={step} tr={tr} />
         </div>
 
         {setupError && (
@@ -630,11 +640,13 @@ export function BookingPage() {
             {step === 1 && (
               <div>
                 <h2 className="font-display text-2xl font-semibold text-white">
-                  Choose your celebration
+                  {tr('Choose your celebration', 'तुमचे सेलिब्रेशन निवडा')}
                 </h2>
                 <p className="mt-1 text-sm text-muted-text">
-                  Pick a package, tell us the occasion, and let us know how many
-                  guests will join.
+                  {tr(
+                    'Pick a package, tell us the occasion, and let us know how many guests will join.',
+                    'पॅकेज निवडा, प्रसंग सांगा आणि किती पाहुणे येतील ते कळवा.'
+                  )}
                 </p>
 
                 <div className="mt-6 space-y-3">
@@ -742,7 +754,7 @@ export function BookingPage() {
                 <div className="mt-7 grid gap-4 sm:grid-cols-[minmax(0,1fr)_150px]">
                   <div>
                     <span className="block text-xs font-medium uppercase tracking-[0.14em] text-muted-text">
-                      Occasion *
+                      {tr('Occasion *', 'प्रसंग *')}
                     </span>
                     <div className="mt-2 flex flex-wrap gap-2">
                       {OCCASIONS.map((item) => (
@@ -756,7 +768,7 @@ export function BookingPage() {
                               : 'border-charcoal-border bg-deep-black/60 text-muted-text hover:border-champagne/50 hover:text-white'
                           }`}
                         >
-                          {item}
+                          {t(`occasions.${item}`)}
                         </button>
                       ))}
                     </div>
@@ -765,7 +777,10 @@ export function BookingPage() {
                         type="text"
                         value={customOccasion}
                         onChange={(event) => setCustomOccasion(event.target.value)}
-                        placeholder="Specify your occasion (e.g. Proposal, Baby Shower)"
+                        placeholder={tr(
+                          'Specify your occasion (e.g. Proposal, Baby Shower)',
+                          'प्रसंग लिहा (उदा. प्रपोजल, बेबी शॉवर)'
+                        )}
                         maxLength={80}
                         className={`mt-2.5 ${fieldClassName}`}
                       />
@@ -773,15 +788,15 @@ export function BookingPage() {
                   </div>
 
                   <FormField
-                    label="Guests"
+                    label={tr('Guests', 'पाहुणे')}
                     htmlFor="booking-guests"
                     required
                     error={guestError}
                     hint={
                       selectedPackage
                         ? minGuests === maxGuests
-                          ? `Fixed for ${minGuests} guests`
-                          : `${minGuests}–${maxGuests} guests allowed`
+                          ? tr(`Fixed for ${minGuests} guests`, `फक्त ${minGuests} पाहुण्यांसाठी`)
+                          : tr(`${minGuests}–${maxGuests} guests allowed`, `${minGuests} ते ${maxGuests} पाहुणे`)
                         : undefined
                     }
                   >
@@ -802,11 +817,13 @@ export function BookingPage() {
             {step === 2 && (
               <div>
                 <h2 className="font-display text-2xl font-semibold text-white">
-                  Pick a date & time
+                  {tr('Pick a date & time', 'तारीख आणि वेळ निवडा')}
                 </h2>
                 <p className="mt-1 text-sm text-muted-text">
-                  Availability is live from the venue calendar. Closed days,
-                  holidays and booked slots are disabled automatically.
+                  {tr(
+                    'Availability is live from the venue calendar. Closed days, holidays and booked slots are disabled automatically.',
+                    'कॅलेंडरवरील उपलब्धता थेट आहे. बंद दिवस, सुट्ट्या आणि बुक स्लॉट्स आपोआप बंद दिसतील.'
+                  )}
                 </p>
 
                 {monthError && (
@@ -838,12 +855,15 @@ export function BookingPage() {
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
                         <p className="text-sm font-semibold text-white">
-                          {formatDate(selectedDate)}
+                          {formatDate(selectedDate, { language })}
                         </p>
                         <p className="text-[11px] text-muted-text">
                           {dayData?.bookable
-                            ? `Venue open ${formatTimeLabel(dayData.businessHours?.openTime)} – ${formatTimeLabel(dayData.businessHours?.closeTime)} · ${dayData.durationMinutes} min session`
-                            : dayData?.message || 'Checking this date…'}
+                            ? tr(
+                                `Venue open ${formatTimeLabel(dayData.businessHours?.openTime)} – ${formatTimeLabel(dayData.businessHours?.closeTime)} · ${dayData.durationMinutes} min session`,
+                                `हॉल खुला: ${formatTimeLabel(dayData.businessHours?.openTime)} – ${formatTimeLabel(dayData.businessHours?.closeTime)} · ${dayData.durationMinutes} मिनिटांचा कालावधी`
+                              )
+                            : dayData?.message || tr('Checking this date…', 'तारीख तपासत आहे…')}
                         </p>
                       </div>
                       <button
@@ -853,7 +873,9 @@ export function BookingPage() {
                         className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-charcoal-border px-3 py-1.5 text-[11px] font-medium text-muted-text transition-colors hover:border-champagne/50 hover:text-champagne disabled:opacity-50"
                       >
                         <RefreshCw className={`h-3 w-3 ${dayLoading ? 'animate-spin' : ''}`} />
-                        {dayLoading ? 'Refreshing…' : 'Refresh slots'}
+                        {dayLoading
+                          ? tr('Refreshing…', 'रिफ्रेश होत आहे…')
+                          : tr('Refresh slots', 'स्लॉट्स रिफ्रेश करा')}
                       </button>
                     </div>
 
@@ -927,11 +949,13 @@ export function BookingPage() {
             {step === 3 && (
               <form onSubmit={handleSubmit} noValidate>
                 <h2 className="font-display text-2xl font-semibold text-white">
-                  Your details
+                  {tr('Your details', 'तुमचा तपशील')}
                 </h2>
                 <p className="mt-1 text-sm text-muted-text">
-                  We only use these details to confirm your celebration. No
-                  online payment is collected now.
+                  {tr(
+                    'We only use these details to confirm your celebration. No online payment is collected now.',
+                    'फक्त तुमच्या बुकिंगच्या पुष्टीसाठी हा तपशील वापरला जातो. आत्ता कोणतेही ऑनलाइन पेमेंट घेतले जात नाही.'
+                  )}
                 </p>
 
                 {submitError && (
@@ -942,7 +966,7 @@ export function BookingPage() {
 
                 <div className="mt-6 grid gap-4 sm:grid-cols-2">
                   <FormField
-                    label="Full name"
+                    label={tr('Full name', 'पूर्ण नाव')}
                     htmlFor="booking-name"
                     required
                     error={fieldErrors.customerName}
@@ -952,13 +976,13 @@ export function BookingPage() {
                       type="text"
                       value={details.customerName}
                       onChange={updateDetail('customerName')}
-                      placeholder="Your full name"
+                      placeholder={tr('Your full name', 'तुमचे पूर्ण नाव')}
                       className={fieldClassName}
                     />
                   </FormField>
 
                   <FormField
-                    label="Mobile number"
+                    label={tr('Mobile number', 'मोबाईल नंबर')}
                     htmlFor="booking-phone"
                     required
                     error={fieldErrors.phoneNumber}
@@ -969,16 +993,19 @@ export function BookingPage() {
                       inputMode="tel"
                       value={details.phoneNumber}
                       onChange={updateDetail('phoneNumber')}
-                      placeholder="10-digit mobile number"
+                      placeholder={tr('10-digit mobile number', '१० अंकी मोबाईल नंबर')}
                       className={fieldClassName}
                     />
                   </FormField>
 
                   <FormField
-                    label="Email (optional)"
+                    label={tr('Email (optional)', 'ईमेल (पर्यायी)')}
                     htmlFor="booking-email"
                     error={fieldErrors.email}
-                    hint="Optional — we can email a confirmation summary if email alerts are active."
+                    hint={tr(
+                      'Optional — we can email a confirmation summary if email alerts are active.',
+                      'पर्यायी — ईमेल अलर्ट सुरू असल्यास बुकिंग सारांश ईमेलवर पाठवता येतो.'
+                    )}
                     className="sm:col-span-2"
                   >
                     <input
@@ -994,7 +1021,7 @@ export function BookingPage() {
 
                 <div className="mt-6">
                   <p className="text-xs font-medium uppercase tracking-[0.14em] text-muted-text">
-                    Optional add-ons
+                    {tr('Optional add-ons', 'पर्यायी अ‍ॅड-ऑन्स')}
                   </p>
                   <div className="mt-2 space-y-2">
                     {resolvedAddOns.map((addOn) => (
@@ -1019,7 +1046,7 @@ export function BookingPage() {
                               {addOn.name}
                               {addOn.included && (
                                 <span className="ml-2 rounded-full border border-champagne/30 px-2 py-0.5 text-[10px] uppercase tracking-wider text-champagne-light">
-                                  Included
+                                  {tr('Included', 'समाविष्ट')}
                                 </span>
                               )}
                             </span>
@@ -1040,12 +1067,12 @@ export function BookingPage() {
 
                 <div className="mt-6 grid gap-4">
                   <FormField
-                    label="Cake / decoration note (optional)"
+                    label={tr('Cake / decoration note (optional)', 'केक / सजावट टीप (पर्यायी)')}
                     htmlFor="booking-cake"
                     hint={
                       activeVariant?.label
-                        ? `Selected option: ${activeVariant.label}`
-                        : 'Share a flavour, message or special request.'
+                        ? `${tr('Selected option:', 'निवडलेला पर्याय:')} ${activeVariant.label}`
+                        : tr('Share a flavour, message or special request.', 'फ्लेवर, संदेश किंवा खास सूचना लिहा.')
                     }
                   >
                     <input
@@ -1053,13 +1080,16 @@ export function BookingPage() {
                       type="text"
                       value={details.cakeNote}
                       onChange={updateDetail('cakeNote')}
-                      placeholder="Chocolate truffle, LED name tag, song request…"
+                      placeholder={tr(
+                        'Chocolate truffle, LED name tag, song request…',
+                        'चॉकलेट केक, एलईडी नाव, गाण्याची निवड…'
+                      )}
                       className={fieldClassName}
                     />
                   </FormField>
 
                   <FormField
-                    label="Special requests (optional)"
+                    label={tr('Special requests (optional)', 'विशेष विनंती (पर्यायी)')}
                     htmlFor="booking-message"
                   >
                     <textarea
@@ -1067,7 +1097,10 @@ export function BookingPage() {
                       rows={3}
                       value={details.customerMessage}
                       onChange={updateDetail('customerMessage')}
-                      placeholder="Surprise timing, accessibility needs, or anything we should know."
+                      placeholder={tr(
+                        'Surprise timing, accessibility needs, or anything we should know.',
+                        'सरप्राइज वेळ किंवा इतर कोणतीही महत्त्वाची माहिती लिहा.'
+                      )}
                       className={fieldClassName}
                     />
                   </FormField>
@@ -1081,7 +1114,7 @@ export function BookingPage() {
                     className="sm:w-auto"
                   >
                     <ArrowLeft className="h-4 w-4" />
-                    Change slot
+                    {tr('Change slot', 'स्लॉट बदला')}
                   </Button>
                   <Button
                     type="submit"
@@ -1089,17 +1122,21 @@ export function BookingPage() {
                     disabled={submitting}
                     className="flex-1"
                   >
-                    {submitting ? 'Holding your slot…' : 'Submit Booking Request'}
+                    {submitting
+                      ? tr('Holding your slot…', 'स्लॉट आरक्षित करत आहे…')
+                      : tr('Submit Booking Request', 'बुकिंग विनंती पाठवा')}
                     {!submitting && <ArrowRight className="h-4 w-4" />}
                   </Button>
                 </div>
                 <p className="mt-3 text-center text-[11px] text-muted-text sm:text-left">
-                  You will receive a booking reference immediately. The slot is
-                  held temporarily while our team confirms it.
+                  {tr(
+                    'You will receive a booking reference immediately. The slot is held temporarily while our team confirms it.',
+                    'तुम्हाला लगेच बुकिंग संदर्भ क्रमांक मिळेल. आमची टीम पुष्टी करेपर्यंत स्लॉट तात्पुरता राखीव राहील.'
+                  )}
                 </p>
                 {availabilityConfig?.cancellationPolicy && (
                   <p className="mt-2 rounded-xl border border-charcoal-border bg-deep-black/40 px-3 py-2 text-[11px] leading-relaxed text-muted-text">
-                    <strong className="text-white">Cancellation policy:</strong>{' '}
+                    <strong className="text-white">{tr('Cancellation policy:', 'रद्द करण्याचे नियम:')}</strong>{' '}
                     {availabilityConfig.cancellationPolicy}
                   </p>
                 )}
@@ -1115,7 +1152,7 @@ export function BookingPage() {
                     variant="secondary"
                   >
                     <ArrowLeft className="h-4 w-4" />
-                    Back
+                    {tr('Back', 'मागे')}
                   </Button>
                 ) : (
                   <span />
@@ -1130,10 +1167,10 @@ export function BookingPage() {
                   className="sm:min-w-[190px]"
                 >
                   {step === 1
-                    ? 'Choose date & time'
+                    ? tr('Choose date & time', 'तारीख आणि वेळ निवडा')
                     : checkingSlot
-                      ? 'Checking slot…'
-                      : 'Add your details'}
+                      ? tr('Checking slot…', 'स्लॉट तपासत आहे…')
+                      : tr('Add your details', 'तपशील भरा')}
                   <ArrowRight className="h-4 w-4" />
                 </Button>
               </div>
@@ -1143,7 +1180,7 @@ export function BookingPage() {
           <aside className="lg:sticky lg:top-24 lg:self-start">
             <div className="rounded-3xl border border-champagne/30 bg-charcoal/80 p-5 shadow-xl shadow-black/30">
               <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-champagne">
-                Your celebration
+                {tr('Your celebration', 'तुमचे सेलिब्रेशन')}
               </p>
 
               {packageDisplay ? (
@@ -1159,45 +1196,53 @@ export function BookingPage() {
                   </p>
                 </div>
               ) : (
-                <p className="mt-3 text-sm text-muted-text">No package selected yet.</p>
+                <p className="mt-3 text-sm text-muted-text">
+                  {tr('No package selected yet.', 'अद्याप पॅकेज निवडलेले नाही.')}
+                </p>
               )}
 
               <dl className="mt-4 space-y-2 border-t border-charcoal-border pt-4 text-xs">
                 <div className="flex items-center justify-between gap-3">
                   <dt className="inline-flex items-center gap-1.5 text-muted-text">
-                    <CalendarDays className="h-3.5 w-3.5" /> Date
+                    <CalendarDays className="h-3.5 w-3.5" /> {tr('Date', 'तारीख')}
                   </dt>
                   <dd className="text-right text-white">
-                    {selectedDate ? formatDate(selectedDate) : 'Not selected'}
+                    {selectedDate
+                      ? formatDate(selectedDate, { language })
+                      : tr('Not selected', 'निवडलेले नाही')}
                   </dd>
                 </div>
                 <div className="flex items-center justify-between gap-3">
                   <dt className="inline-flex items-center gap-1.5 text-muted-text">
-                    <Clock3 className="h-3.5 w-3.5" /> Time
+                    <Clock3 className="h-3.5 w-3.5" /> {tr('Time', 'वेळ')}
                   </dt>
                   <dd className="text-right text-white">
                     {selectedSlot
                       ? formatTimeRange(selectedSlot.startTime, selectedSlot.endTime)
-                      : 'Not selected'}
+                      : tr('Not selected', 'निवडलेले नाही')}
                   </dd>
                 </div>
                 <div className="flex items-center justify-between gap-3">
                   <dt className="inline-flex items-center gap-1.5 text-muted-text">
-                    <Users className="h-3.5 w-3.5" /> Guests
+                    <Users className="h-3.5 w-3.5" /> {tr('Guests', 'पाहुणे')}
                   </dt>
                   <dd className="text-right text-white">{guests}</dd>
                 </div>
                 <div className="flex items-center justify-between gap-3">
                   <dt className="inline-flex items-center gap-1.5 text-muted-text">
-                    <Sparkles className="h-3.5 w-3.5" /> Occasion
+                    <Sparkles className="h-3.5 w-3.5" /> {tr('Occasion', 'प्रसंग')}
                   </dt>
-                  <dd className="text-right text-white">{effectiveOccasion || '—'}</dd>
+                  <dd className="text-right text-white">
+                    {t(`occasions.${effectiveOccasion}`) !== `occasions.${effectiveOccasion}`
+                      ? t(`occasions.${effectiveOccasion}`)
+                      : effectiveOccasion || '—'}
+                  </dd>
                 </div>
               </dl>
 
               <div className="mt-4 space-y-1.5 border-t border-charcoal-border pt-4 text-xs">
                 <div className="flex items-center justify-between">
-                  <span className="text-muted-text">Package</span>
+                  <span className="text-muted-text">{tr('Package', 'पॅकेज')}</span>
                   <span className="tabular-nums text-white">
                     {formatCurrency(basePrice)}
                   </span>
@@ -1212,15 +1257,17 @@ export function BookingPage() {
                 ))}
                 <div className="mt-2 flex items-center justify-between border-t border-charcoal-border pt-2">
                   <span className="text-[11px] uppercase tracking-wider text-muted-text">
-                    Estimated total
+                    {tr('Estimated total', 'अंदाजित एकूण रक्कम')}
                   </span>
                   <span className="font-display text-xl font-semibold text-champagne">
                     {formatCurrency(estimatedTotal)}
                   </span>
                 </div>
                 <p className="text-[10px] leading-relaxed text-muted-text/80">
-                  Final pricing is calculated by the venue from live database
-                  rates. Quoted services are confirmed by our team.
+                  {tr(
+                    'Final pricing is calculated by the venue from live database rates. Quoted services are confirmed by our team.',
+                    'अंतिम दर थेट सर्व्हर डेटाबेसवरून मोजले जातात.'
+                  )}
                 </p>
               </div>
             </div>
@@ -1228,8 +1275,10 @@ export function BookingPage() {
             <div className="mt-3 flex items-start gap-2 rounded-2xl border border-blush/25 bg-blush/5 p-3 text-[11px] leading-relaxed text-blush">
               <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" />
               <span>
-                Pending bookings hold the slot temporarily. Only confirmed
-                bookings block the calendar permanently.
+                {tr(
+                  'Pending bookings hold the slot temporarily. Only confirmed bookings block the calendar permanently.',
+                  'प्रलंबित बुकिंग्ज तात्पुरता स्लॉट राखतात. फक्त निश्चित बुकिंग्ज स्लॉट कायमस्वरूपी आरक्षित करतात.'
+                )}
               </span>
             </div>
           </aside>
@@ -1237,16 +1286,16 @@ export function BookingPage() {
 
         <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-[11px] text-muted-text">
           <span className="inline-flex items-center gap-1.5">
-            <Phone className="h-3.5 w-3.5 text-champagne" /> We call to confirm
+            <Phone className="h-3.5 w-3.5 text-champagne" /> {tr('We call to confirm', 'पुष्टीसाठी कॉल करू')}
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <Mail className="h-3.5 w-3.5 text-champagne" /> Reference sent instantly
+            <Mail className="h-3.5 w-3.5 text-champagne" /> {tr('Reference sent instantly', 'त्वरित संदर्भ क्रमांक')}
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <MessageSquare className="h-3.5 w-3.5 text-champagne" /> Special requests welcome
+            <MessageSquare className="h-3.5 w-3.5 text-champagne" /> {tr('Special requests welcome', 'खास विनंती स्वीकारली जाते')}
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <CloudFog className="h-3.5 w-3.5 text-champagne" /> Fog & photo add-ons
+            <CloudFog className="h-3.5 w-3.5 text-champagne" /> {tr('Fog & photo add-ons', 'फॉग व फोटो अ‍ॅड-ऑन्स')}
           </span>
         </div>
       </div>

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { RefreshCw, Sparkles } from 'lucide-react';
 import { fetchAddOns, fetchPackages } from '../../../services/publicService';
+import { useLanguage } from '../../../hooks/useLanguage';
 import { formatCurrency } from '../../../utils/format';
 import { mapApiPackage } from '../../../utils/packageDisplay';
 import { Alert } from '../../../components/Alert';
@@ -9,6 +10,7 @@ import { PackageCard } from '../PackageCard';
 import { SectionHeading } from '../SectionHeading';
 
 export function PackagesPreviewSection({ onBookNow }) {
+  const { tr } = useLanguage();
   const [packages, setPackages] = useState([]);
   const [addOns, setAddOns] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -31,7 +33,7 @@ export function PackagesPreviewSection({ onBookNow }) {
           name: addOn.name,
           priceLabel:
             addOn.pricingType === 'quote'
-              ? 'Extra charges'
+              ? tr('Extra charges', 'अतिरिक्त शुल्क')
               : formatCurrency(addOn.price),
         }))
       );
@@ -43,7 +45,7 @@ export function PackagesPreviewSection({ onBookNow }) {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [tr]);
 
   useEffect(() => {
     queueMicrotask(() => {
@@ -55,9 +57,12 @@ export function PackagesPreviewSection({ onBookNow }) {
     <section id="packages" className="scroll-mt-24 bg-charcoal/40 py-20 sm:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeading
-          eyebrow="Curated Celebrations"
-          title="Celebration Packages"
-          subtitle="Live package rates and inclusions served directly from Forever Moments Celebration Point."
+          eyebrow={tr('Curated Celebrations', 'खास सेलिब्रेशन्स')}
+          title={tr('Celebration Packages', 'सेलिब्रेशन पॅकेजेस')}
+          subtitle={tr(
+            'Live package rates and inclusions served directly from Forever Moments Celebration Point.',
+            'फॉरेव्हर मोमेंट्स सेलिब्रेशन पॉईंटचे थेट पॅकेज दर आणि समावेश.'
+          )}
         />
 
         {loading ? (
@@ -74,16 +79,19 @@ export function PackagesPreviewSection({ onBookNow }) {
             <Alert variant="error">{error}</Alert>
             <Button onClick={loadCatalog} variant="secondary" size="sm">
               <RefreshCw className="h-4 w-4" />
-              Retry Loading Packages
+              {tr('Retry Loading Packages', 'पॅकेजेस पुन्हा लोड करा')}
             </Button>
           </div>
         ) : packages.length === 0 ? (
           <div className="mx-auto mt-10 max-w-xl rounded-3xl border border-charcoal-border bg-charcoal/70 p-8 text-center">
             <p className="text-sm text-muted-text">
-              No active celebration packages are published yet. Please check back shortly or reach out via our Contact page.
+              {tr(
+                'No active celebration packages are published yet. Please check back shortly or reach out via our Contact page.',
+                'सध्या कोणतेही सक्रिय सेलिब्रेशन पॅकेज उपलब्ध नाहीत. कृपया थोड्या वेळाने तपासा किंवा संपर्क करा.'
+              )}
             </p>
             <Button to="/contact" variant="outline" size="sm" className="mt-4">
-              Contact Venue
+              {tr('Contact Venue', 'संपर्क करा')}
             </Button>
           </div>
         ) : (
@@ -102,7 +110,7 @@ export function PackagesPreviewSection({ onBookNow }) {
                     ...pkg,
                     priceSuffix:
                       pkg.variants?.length > 0 || /standard/i.test(pkg.name)
-                        ? 'onwards'
+                        ? tr('onwards', 'पासून')
                         : undefined,
                   }}
                   onBookNow={onBookNow}
@@ -117,7 +125,7 @@ export function PackagesPreviewSection({ onBookNow }) {
           <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 rounded-2xl border border-charcoal-border bg-charcoal/80 px-6 py-4 text-center text-xs text-muted-text sm:text-sm">
             <span className="inline-flex items-center gap-2 text-champagne-light">
               <Sparkles className="h-4 w-4 text-champagne" />
-              Optional Add-ons:
+              {tr('Optional Add-ons:', 'पर्यायी अ‍ॅड-ऑन्स:')}
             </span>
             {addOns.map((addon, index) => (
               <span key={addon.id} className="inline-flex items-center gap-2">

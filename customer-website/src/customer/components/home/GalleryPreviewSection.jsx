@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { RefreshCw } from 'lucide-react';
 import { useAppContext } from '../../../hooks/useAppContext';
+import { useLanguage } from '../../../hooks/useLanguage';
 import { fetchGallery, resolveBackendAssetUrl } from '../../../services/publicService';
 import { Alert } from '../../../components/Alert';
 import { Button } from '../../../components/Button';
@@ -10,6 +11,7 @@ import { SectionHeading } from '../SectionHeading';
 
 export function GalleryPreviewSection() {
   const { siteSettings } = useAppContext();
+  const { tr } = useLanguage();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -54,9 +56,12 @@ export function GalleryPreviewSection() {
     <section id="gallery" className="scroll-mt-24 bg-charcoal/40 py-20 sm:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeading
-          eyebrow="Visual Moments"
-          title="Inside Forever Moments"
-          subtitle="A glimpse into our romantic lighting, balloon styling, private mini theatre, and celebratory atmosphere."
+          eyebrow={tr('Visual Moments', 'खास क्षण')}
+          title={tr('Inside Forever Moments', 'फॉरेव्हर मोमेंट्सची झलक')}
+          subtitle={tr(
+            'A glimpse into our romantic lighting, balloon styling, private mini theatre, and celebratory atmosphere.',
+            'आमची रोमँटिक लाइटिंग, बलून सजावट, खाजगी मिनी थिएटर आणि उत्सवाचे वातावरण पहा.'
+          )}
         />
 
         {loading ? (
@@ -73,12 +78,15 @@ export function GalleryPreviewSection() {
             <Alert variant="error">{error}</Alert>
             <Button onClick={loadGallery} variant="secondary" size="sm">
               <RefreshCw className="h-4 w-4" />
-              Retry Loading Gallery
+              {tr('Retry Loading Gallery', 'गॅलरी पुन्हा लोड करा')}
             </Button>
           </div>
         ) : items.length === 0 ? (
           <div className="mx-auto mt-10 max-w-xl rounded-3xl border border-charcoal-border bg-charcoal/70 p-8 text-center text-sm text-muted-text">
-            Venue photographs are currently being updated. Check the full gallery page soon.
+            {tr(
+              'Venue photographs are currently being updated. Check the full gallery page soon.',
+              'हॉलचे फोटो सध्या अपडेट केले जात आहेत. लवकरच संपूर्ण गॅलरी पहा.'
+            )}
           </div>
         ) : (
           <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -97,7 +105,7 @@ export function GalleryPreviewSection() {
 
         <div className="mt-10 flex justify-center">
           <Button to="/gallery" variant="outline" size="md">
-            Explore Full Gallery
+            {tr('Explore Full Gallery', 'संपूर्ण गॅलरी पहा')}
           </Button>
         </div>
       </div>

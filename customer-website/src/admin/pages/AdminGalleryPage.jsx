@@ -13,6 +13,7 @@ import {
 import { Alert } from '../../components/Alert';
 import { Button } from '../../components/Button';
 import { FormField, fieldClassName } from '../../components/FormField';
+import { useLanguage } from '../../hooks/useLanguage';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import {
   createAdminGalleryItem,
@@ -41,9 +42,14 @@ const FOLDER_OPTIONS = [
 ];
 
 export function AdminGalleryPage() {
+  const { tr } = useLanguage();
+
   usePageMeta({
-    title: 'Gallery Management | Admin Console',
-    description: 'Upload gallery images, add categories, edit titles, toggle visibility, and delete items.',
+    title: tr('Gallery Management | Admin Console', 'गॅलरी व्यवस्थापन | अ‍ॅडमिन कन्सोल'),
+    description: tr(
+      'Upload gallery images, add categories, edit titles, toggle visibility, and delete items.',
+      'गॅलरी फोटो अपलोड करा, श्रेणी जोडा, शीर्षके संपादित करा किंवा लपवा.'
+    ),
   });
 
   const [items, setItems] = useState([]);
@@ -246,27 +252,30 @@ export function AdminGalleryPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-champagne">
-            Media Showcase
+            {tr('Media Showcase', 'मीडिया संग्रह')}
           </p>
           <h1 className="mt-1 font-display text-3xl font-semibold text-white">
-            Gallery Management
+            {tr('Gallery Management', 'गॅलरी व्यवस्थापन')}
           </h1>
           <p className="mt-1 text-sm text-muted-text">
-            Upload gallery, venue, and celebration decoration photos via{' '}
+            {tr(
+              'Upload gallery, venue, and celebration decoration photos via',
+              'गॅलरी, हॉल आणि सजावटीचे फोटो अपलोड करा —'
+            )}{' '}
             {mediaStatus?.cloudinaryConfigured
-              ? 'Cloudinary (auto-optimized)'
-              : 'server media storage'}
+              ? tr('Cloudinary (auto-optimized)', 'क्लाउडिनरी (स्वयं-ऑप्टिमाइझ्ड)')
+              : tr('server media storage', 'सर्व्हर मीडिया स्टोरेज')}
             .
           </p>
         </div>
         <div className="flex gap-2">
           <Button onClick={load} variant="secondary" size="sm" disabled={loading}>
             <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
-            Refresh
+            {tr('Refresh', 'रिफ्रेश करा')}
           </Button>
           <Button onClick={openCreate} variant="primary" size="sm">
             <Plus className="h-4 w-4" />
-            Upload Image
+            {tr('Upload Image', 'फोटो अपलोड करा')}
           </Button>
         </div>
       </div>
@@ -283,7 +292,7 @@ export function AdminGalleryPage() {
                 : 'border-charcoal-border bg-charcoal text-muted-text hover:text-white'
             }`}
           >
-            {cat}
+            {cat === 'All' ? tr('All', 'सर्व') : cat}
           </button>
         ))}
       </div>
@@ -316,7 +325,7 @@ export function AdminGalleryPage() {
                   item.isActive ? 'border-charcoal-border' : 'border-charcoal-border/50 opacity-70'
                 }`}
               >
-                <div className="relative aspect-[4/3] bg-deep-black">
+                <div className="theme-photo-overlay relative aspect-[4/3] bg-deep-black">
                   <img
                     src={resolveBackendAssetUrl(item.imageUrl)}
                     alt={item.title}
@@ -333,7 +342,7 @@ export function AdminGalleryPage() {
                         : 'bg-black/75 text-muted-text'
                     }`}
                   >
-                    {item.isActive ? 'Visible' : 'Hidden'}
+                    {item.isActive ? tr('Visible', 'दिसणारे') : tr('Hidden', 'लपवलेले')}
                   </span>
                 </div>
 
@@ -356,7 +365,7 @@ export function AdminGalleryPage() {
                       className="inline-flex min-h-[36px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-champagne/40 px-3 text-xs text-champagne hover:bg-champagne hover:text-deep-black"
                     >
                       <Edit3 className="h-3.5 w-3.5" />
-                      Edit
+                      {tr('Edit', 'संपादित करा')}
                     </button>
                     <button
                       type="button"
@@ -365,7 +374,7 @@ export function AdminGalleryPage() {
                       className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full border border-charcoal-border px-3 text-xs text-muted-text hover:text-white disabled:opacity-50"
                     >
                       {item.isActive ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-                      {item.isActive ? 'Disable' : 'Enable'}
+                      {item.isActive ? tr('Disable', 'बंद करा') : tr('Enable', 'सुरू करा')}
                     </button>
                     <button
                       type="button"

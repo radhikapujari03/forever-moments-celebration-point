@@ -8,6 +8,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { useAppContext } from '../../hooks/useAppContext';
+import { useLanguage } from '../../hooks/useLanguage';
 import {
   createEnquiry,
   fetchPackages,
@@ -29,6 +30,7 @@ export function BookingEnquiryForm({
   showCloseButton = false,
 }) {
   const { siteSettings } = useAppContext();
+  const { language, t, tr } = useLanguage();
   const [packages, setPackages] = useState([]);
   const [values, setValues] = useState({
     customerName: '',
@@ -76,13 +78,13 @@ export function BookingEnquiryForm({
       `Mobile: ${record.phone || record.mobileNumber}`,
       `Occasion: ${record.occasion}`,
       record.packageName ? `Interested Package: ${record.packageName}` : null,
-      record.preferredDate ? `Preferred Date: ${formatDate(record.preferredDate)}` : null,
+      record.preferredDate ? `Preferred Date: ${formatDate(record.preferredDate, { language })}` : null,
       record.guestCount ? `Guests: ${record.guestCount}` : null,
       `Details: ${record.message || values.message || 'Please share slot availability.'}`,
     ]
       .filter(Boolean)
       .join('\n');
-  }, [businessName, submittedRecord, values]);
+  }, [businessName, language, submittedRecord, values]);
 
   const whatsappUrl = buildWhatsAppEnquiryUrl(whatsappMessage, whatsappNumber);
 
@@ -153,13 +155,22 @@ export function BookingEnquiryForm({
             <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-champagne" />
             <div>
               <h4 className="font-display text-xl font-semibold text-white">
-                Enquiry Received
+                {tr('Enquiry Received', 'चौकशी प्राप्त झाली')}
               </h4>
               <p className="mt-1 text-sm text-muted-text">
-                Your enquiry has been saved for our team.{' '}
+                {tr(
+                  'Your enquiry has been saved for our team.',
+                  'तुमची चौकशी आमच्या टीमकडे जतन केली आहे.'
+                )}{' '}
                 {whatsappUrl
-                  ? 'You can also send this summary directly on WhatsApp for a quicker chat.'
-                  : 'Our team will reach out to confirm slot availability.'}
+                  ? tr(
+                      'You can also send this summary directly on WhatsApp for a quicker chat.',
+                      'त्वरित संवादासाठी तुम्ही हा सारांश थेट व्हॉट्सअ‍ॅपवरही पाठवू शकता.'
+                    )
+                  : tr(
+                      'Our team will reach out to confirm slot availability.',
+                      'स्लॉट उपलब्धता निश्चित करण्यासाठी आमची टीम तुमच्याशी संपर्क साधेल.'
+                    )}
               </p>
             </div>
           </div>
@@ -168,7 +179,7 @@ export function BookingEnquiryForm({
         <div className="rounded-2xl border border-charcoal-border bg-deep-black p-4">
           <div className="mb-2 flex items-center justify-between gap-2">
             <span className="text-xs font-medium uppercase tracking-wider text-champagne">
-              WhatsApp Summary
+              {tr('WhatsApp Summary', 'व्हॉट्सअ‍ॅप सारांश')}
             </span>
             <button
               type="button"
@@ -180,7 +191,7 @@ export function BookingEnquiryForm({
               ) : (
                 <Copy className="h-3.5 w-3.5" />
               )}
-              {copied ? 'Copied' : 'Copy message'}
+              {copied ? tr('Copied', 'कॉपी केले') : tr('Copy message', 'संदेश कॉपी करा')}
             </button>
           </div>
           <pre className="max-h-56 overflow-y-auto whitespace-pre-wrap font-sans text-xs leading-relaxed text-white/90">
@@ -199,7 +210,7 @@ export function BookingEnquiryForm({
               className="flex-1"
             >
               <MessageCircle className="h-4 w-4" />
-              Continue on WhatsApp
+              {tr('Continue on WhatsApp', 'व्हॉट्सअ‍ॅपवर पुढे जा')}
             </Button>
           )}
           <Button
@@ -208,11 +219,11 @@ export function BookingEnquiryForm({
             size="md"
             onClick={() => setSubmittedRecord(null)}
           >
-            Send Another Enquiry
+            {tr('Send Another Enquiry', 'पुन्हा चौकशी पाठवा')}
           </Button>
           {showCloseButton && (
             <Button type="button" variant="secondary" size="md" onClick={onClose}>
-              Close
+              {t('common.close')}
             </Button>
           )}
         </div>
@@ -235,14 +246,14 @@ export function BookingEnquiryForm({
             htmlFor="enquiry-customer-name"
             className="mb-1.5 block text-xs font-medium text-muted-text"
           >
-            Full Name <span className="text-champagne">*</span>
+            {tr('Full Name', 'पूर्ण नाव')} <span className="text-champagne">*</span>
           </label>
           <input
             id="enquiry-customer-name"
             type="text"
             value={values.customerName}
             onChange={(e) => updateField('customerName', e.target.value)}
-            placeholder="Your full name"
+            placeholder={tr('Your full name', 'तुमचे पूर्ण नाव')}
             className="w-full rounded-xl border border-charcoal-border bg-deep-black px-3.5 py-2.5 text-sm text-white placeholder:text-muted-text/60 focus:border-champagne focus:outline-none"
           />
           {errors.customerName && (
@@ -255,14 +266,14 @@ export function BookingEnquiryForm({
             htmlFor="enquiry-mobile-number"
             className="mb-1.5 block text-xs font-medium text-muted-text"
           >
-            Mobile Number <span className="text-champagne">*</span>
+            {tr('Mobile Number', 'मोबाईल नंबर')} <span className="text-champagne">*</span>
           </label>
           <input
             id="enquiry-mobile-number"
             type="tel"
             value={values.mobileNumber}
             onChange={(e) => updateField('mobileNumber', e.target.value)}
-            placeholder="10-digit mobile number"
+            placeholder={tr('10-digit mobile number', '१० अंकी मोबाईल नंबर')}
             className="w-full rounded-xl border border-charcoal-border bg-deep-black px-3.5 py-2.5 text-sm text-white placeholder:text-muted-text/60 focus:border-champagne focus:outline-none"
           />
           {errors.mobileNumber && (
@@ -277,7 +288,7 @@ export function BookingEnquiryForm({
             htmlFor="enquiry-occasion"
             className="mb-1.5 block text-xs font-medium text-muted-text"
           >
-            Occasion <span className="text-champagne">*</span>
+            {tr('Occasion', 'प्रसंग')} <span className="text-champagne">*</span>
           </label>
           <select
             id="enquiry-occasion"
@@ -287,7 +298,7 @@ export function BookingEnquiryForm({
           >
             {BOOKING_OCCASIONS.map((occasion) => (
               <option key={occasion} value={occasion}>
-                {occasion}
+                {t(`occasions.${occasion}`)}
               </option>
             ))}
           </select>
@@ -298,7 +309,7 @@ export function BookingEnquiryForm({
             htmlFor="enquiry-package"
             className="mb-1.5 block text-xs font-medium text-muted-text"
           >
-            Interested Package
+            {tr('Interested Package', 'आवडते पॅकेज')}
           </label>
           <select
             id="enquiry-package"
@@ -306,7 +317,7 @@ export function BookingEnquiryForm({
             onChange={(e) => updateField('packageName', e.target.value)}
             className="w-full rounded-xl border border-charcoal-border bg-deep-black px-3.5 py-2.5 text-sm text-white focus:border-champagne focus:outline-none"
           >
-            <option value="">General Enquiry</option>
+            <option value="">{tr('General Enquiry', 'सामान्य चौकशी')}</option>
             {packages.map((pkg) => (
               <option key={pkg.id} value={pkg.name}>
                 {pkg.name} ({formatCurrency(pkg.price)})
@@ -322,7 +333,7 @@ export function BookingEnquiryForm({
             htmlFor="enquiry-date"
             className="mb-1.5 block text-xs font-medium text-muted-text"
           >
-            Preferred Date
+            {tr('Preferred Date', 'पसंतीची तारीख')}
           </label>
           <input
             id="enquiry-date"
@@ -330,7 +341,7 @@ export function BookingEnquiryForm({
             min={TODAY_ISO}
             value={values.preferredDate}
             onChange={(e) => updateField('preferredDate', e.target.value)}
-            className="w-full rounded-xl border border-charcoal-border bg-deep-black px-3.5 py-2.5 text-sm text-white focus:border-champagne focus:outline-none [color-scheme:dark]"
+            className="w-full rounded-xl border border-charcoal-border bg-deep-black px-3.5 py-2.5 text-sm text-white focus:border-champagne focus:outline-none"
           />
         </div>
 
@@ -339,7 +350,7 @@ export function BookingEnquiryForm({
             htmlFor="enquiry-email"
             className="mb-1.5 block text-xs font-medium text-muted-text"
           >
-            Email (Optional)
+            {tr('Email (Optional)', 'ईमेल (पर्यायी)')}
           </label>
           <input
             id="enquiry-email"
@@ -357,14 +368,17 @@ export function BookingEnquiryForm({
           htmlFor="enquiry-message"
           className="mb-1.5 block text-xs font-medium text-muted-text"
         >
-          Message / Questions <span className="text-champagne">*</span>
+          {tr('Message / Questions', 'संदेश / प्रश्न')} <span className="text-champagne">*</span>
         </label>
         <textarea
           id="enquiry-message"
           rows={3}
           value={values.message}
           onChange={(e) => updateField('message', e.target.value)}
-          placeholder="Ask about timing, custom decor, cake preferences, photography, or group bookings..."
+          placeholder={tr(
+            'Ask about timing, custom decor, cake preferences, photography, or group bookings...',
+            'वेळ, खास सजावट, केक पसंती, फोटोग्राफी किंवा ग्रुप बुकिंगबद्दल विचारा...'
+          )}
           className="w-full rounded-xl border border-charcoal-border bg-deep-black px-3.5 py-2.5 text-sm text-white placeholder:text-muted-text/60 focus:border-champagne focus:outline-none"
         />
         {errors.message && (
@@ -375,11 +389,11 @@ export function BookingEnquiryForm({
       <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
         <Button to="/book" variant="secondary" size="sm">
           <Sparkles className="h-4 w-4" />
-          Book Specific Time Slot
+          {tr('Book Specific Time Slot', 'विशिष्ट वेळ स्लॉट बुक करा')}
         </Button>
         <Button type="submit" variant="primary" size="md" loading={submitting}>
           <MessageCircle className="h-4 w-4" />
-          Submit Enquiry
+          {tr('Submit Enquiry', 'चौकशी पाठवा')}
         </Button>
       </div>
     </form>

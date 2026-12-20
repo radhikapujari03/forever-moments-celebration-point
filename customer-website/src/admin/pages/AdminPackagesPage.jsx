@@ -3,6 +3,7 @@ import { Edit3, Plus, Power, RefreshCw, Save, Trash2, Upload, X } from 'lucide-r
 import { Alert } from '../../components/Alert';
 import { Button } from '../../components/Button';
 import { FormField, fieldClassName } from '../../components/FormField';
+import { useLanguage } from '../../hooks/useLanguage';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import {
   createAdminPackage,
@@ -34,9 +35,14 @@ const EMPTY_FORM = {
 };
 
 export function AdminPackagesPage() {
+  const { tr } = useLanguage();
+
   usePageMeta({
-    title: 'Package Management | Admin Console',
-    description: 'Create, edit, price, configure durations, activate/deactivate, and delete celebration packages.',
+    title: tr('Package Management | Admin Console', 'पॅकेज व्यवस्थापन | अ‍ॅडमिन कन्सोल'),
+    description: tr(
+      'Create, edit, price, configure durations, activate/deactivate, and delete celebration packages.',
+      'सेलिब्रेशन पॅकेजेस तयार करा, दर व कालावधी बदला आणि व्यवस्थापित करा.'
+    ),
   });
 
   const [packages, setPackages] = useState([]);
@@ -260,23 +266,26 @@ export function AdminPackagesPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-champagne">
-            Catalogue
+            {tr('Catalogue', 'कॅटलॉग')}
           </p>
           <h1 className="mt-1 font-display text-3xl font-semibold text-white">
-            Package Management
+            {tr('Package Management', 'पॅकेज व्यवस्थापन')}
           </h1>
           <p className="mt-1 text-sm text-muted-text">
-            Manage packages, prices, configurable durations, inclusions, and add-on rates stored in MongoDB.
+            {tr(
+              'Manage packages, prices, configurable durations, inclusions, and add-on rates stored in MongoDB.',
+              'डेटाबेसमधील पॅकेजेस, दर, कालावधी, सुविधा आणि अ‍ॅड-ऑन दर व्यवस्थापित करा.'
+            )}
           </p>
         </div>
         <div className="flex gap-2">
           <Button onClick={load} variant="secondary" size="sm" disabled={loading}>
             <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
-            Refresh
+            {tr('Refresh', 'रिफ्रेश करा')}
           </Button>
           <Button onClick={openCreate} variant="primary" size="sm">
             <Plus className="h-4 w-4" />
-            Add Package
+            {tr('Add Package', 'पॅकेज जोडा')}
           </Button>
         </div>
       </div>
@@ -339,7 +348,7 @@ export function AdminPackagesPage() {
                           : 'border-charcoal-border bg-deep-black text-muted-text'
                       }`}
                     >
-                      {pkg.isActive ? 'Active' : 'Inactive'}
+                      {pkg.isActive ? tr('Active', 'सक्रिय') : tr('Inactive', 'निष्क्रिय')}
                     </span>
                   </div>
 
@@ -383,7 +392,7 @@ export function AdminPackagesPage() {
                     className="inline-flex min-h-[36px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-champagne/40 px-3 text-xs font-medium text-champagne hover:bg-champagne hover:text-deep-black"
                   >
                     <Edit3 className="h-3.5 w-3.5" />
-                    Edit
+                    {tr('Edit', 'संपादित करा')}
                   </button>
                   <button
                     type="button"
@@ -392,7 +401,7 @@ export function AdminPackagesPage() {
                     className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full border border-charcoal-border px-3 text-xs text-muted-text hover:text-white disabled:opacity-50"
                   >
                     <Power className="h-3.5 w-3.5" />
-                    {pkg.isActive ? 'Disable' : 'Enable'}
+                    {pkg.isActive ? tr('Disable', 'बंद करा') : tr('Enable', 'सुरू करा')}
                   </button>
                   <button
                     type="button"

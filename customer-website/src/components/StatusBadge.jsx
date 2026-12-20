@@ -1,3 +1,5 @@
+import { useLanguage } from '../hooks/useLanguage';
+
 const BOOKING_STYLES = {
   Pending: 'border-champagne/40 bg-champagne/10 text-champagne-light',
   Confirmed: 'border-emerald-400/35 bg-emerald-400/10 text-emerald-300',
@@ -25,17 +27,20 @@ const DOTS = {
 };
 
 export function StatusBadge({ status, kind = 'booking', className = '' }) {
+  const { t } = useLanguage();
   if (!status) return null;
   const palette = kind === 'payment' ? PAYMENT_STYLES : BOOKING_STYLES;
   const classes =
     palette[status] || 'border-charcoal-border bg-deep-black/60 text-muted-text';
+  const translatedLabel = t(`status.${status}`);
+  const displayLabel = translatedLabel === `status.${status}` ? status : translatedLabel;
 
   return (
     <span
       className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium tracking-wide ${classes} ${className}`}
     >
       <span className={`h-1.5 w-1.5 rounded-full ${DOTS[status] || 'bg-muted-text'}`} />
-      {status}
+      {displayLabel}
     </span>
   );
 }

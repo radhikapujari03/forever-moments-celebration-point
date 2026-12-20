@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react';
 import { CalendarOff, ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
+import { useLanguage } from '../../../hooks/useLanguage';
 
-const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const WEEKDAYS_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const WEEKDAYS_MR = ['रवि', 'सोम', 'मंगळ', 'बुध', 'गुरु', 'शुक्र', 'शनि'];
 
 function getTodayKeyInZone(timeZone = 'Asia/Kolkata') {
   try {
@@ -24,14 +26,17 @@ function addDaysToKey(dateKey, days) {
   return date.toISOString().slice(0, 10);
 }
 
-function monthLabel(month) {
+function monthLabel(month, language = 'en') {
   const [year, monthNumber] = String(month).split('-').map(Number);
   if (!year || !monthNumber) return month;
-  return new Date(Date.UTC(year, monthNumber - 1, 1)).toLocaleDateString('en-IN', {
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'UTC',
-  });
+  return new Date(Date.UTC(year, monthNumber - 1, 1)).toLocaleDateString(
+    language === 'mr' ? 'mr-IN' : 'en-IN',
+    {
+      month: 'long',
+      year: 'numeric',
+      timeZone: 'UTC',
+    }
+  );
 }
 
 function dayClasses(day, isSelected, isToday) {
@@ -76,6 +81,8 @@ export function BookingCalendar({
   bookingHorizonDays = 90,
   isAcceptingBookings = true,
 }) {
+  const { language, tr } = useLanguage();
+  const weekdays = language === 'mr' ? WEEKDAYS_MR : WEEKDAYS_EN;
   const [todayKey] = useState(() => getTodayKeyInZone(timezone));
   const currentMonth = todayKey.slice(0, 7);
   const maxDateKey = useMemo(
@@ -111,7 +118,10 @@ export function BookingCalendar({
         <div className="mb-4 flex items-center gap-2.5 rounded-2xl border border-amber-400/35 bg-amber-400/10 px-3.5 py-2.5 text-xs text-amber-200">
           <CalendarOff className="h-4 w-4 shrink-0" />
           <span>
-            Online booking is temporarily paused by the venue. Please check back soon or contact us.
+            {tr(
+              'Online booking is temporarily paused by the venue. Please check back soon or contact us.',
+              'ऑनलाइन बुकिंग तात्पुरते बंद आहे. कृपया लवकरच पुन्हा तपासा किंवा संपर्क साधा.'
+            )}
           </span>
         </div>
       )}
@@ -128,10 +138,12 @@ export function BookingCalendar({
         </button>
         <div className="text-center">
           <p className="font-display text-xl font-semibold text-white">
-            {monthLabel(month)}
+            {monthLabel(month, language)}
           </p>
           <p className="text-[11px] uppercase tracking-[0.18em] text-muted-text">
-            {loading ? 'Checking live availability…' : 'Select your preferred date'}
+            {loading
+              ? tr('Checking live availability…', 'थेट उपलब्धता तपासत आहे…')
+              : tr('Select your preferred date', 'तुमची पसंतीची तारीख निवडा')}
           </p>
         </div>
         <button
@@ -146,7 +158,7 @@ export function BookingCalendar({
       </div>
 
       <div className="mt-5 grid grid-cols-7 gap-1 text-center text-[10px] font-semibold uppercase tracking-wider text-muted-text/80">
-        {WEEKDAYS.map((weekday) => (
+        {weekdays.map((weekday) => (
           <span key={weekday}>{weekday}</span>
         ))}
       </div>
@@ -194,26 +206,28 @@ export function BookingCalendar({
       <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-charcoal-border pt-3 text-[11px] text-muted-text">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-emerald-400" /> Available
+            <span className="h-2 w-2 rounded-full bg-emerald-400" /> {tr('Available', 'उपलब्ध')}
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-champagne" /> Limited slots
+            <span className="h-2 w-2 rounded-full bg-champagne" /> {tr('Limited slots', 'मर्यादित स्लॉट्स')}
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <Sparkles className="h-3 w-3 text-blush" /> Today
+            <Sparkles className="h-3 w-3 text-blush" /> {tr('Today', 'आज')}
           </span>
           <span className="inline-flex items-center gap-1.5 opacity-60">
-            <span className="h-2 w-2 rounded-full bg-muted-text" /> Closed / full
+            <span className="h-2 w-2 rounded-full bg-muted-text" /> {tr('Closed / full', 'बंद / पूर्ण')}
           </span>
         </div>
         <span className="text-[10px] text-muted-text/75">
-          Open up to {bookingHorizonDays} days ahead
+          {tr(`Open up to ${bookingHorizonDays} days ahead`, `पुढील ${bookingHorizonDays} दिवसांपर्यंत खुले`)}
         </span>
       </div>
 
       {monthHolidays.length > 0 && (
         <div className="mt-3 rounded-xl border border-charcoal-border/80 bg-deep-black/40 px-3.5 py-2.5 text-[11px] text-muted-text">
-          <span className="font-semibold text-white">Venue closures this month: </span>
+          <span className="font-semibold text-white">
+            {tr('Venue closures this month: ', 'या महिन्यातील सुट्ट्या: ')}
+          </span>
           {monthHolidays
             .map((holiday) =>
               holiday.holidayLabel

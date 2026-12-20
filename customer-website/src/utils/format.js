@@ -2,28 +2,32 @@ const inrFormatter = new Intl.NumberFormat('en-IN', {
   maximumFractionDigits: 0,
 });
 
+function getLocale(language = 'en') {
+  return language === 'mr' ? 'mr-IN' : 'en-IN';
+}
+
 export function formatCurrency(amount) {
   const value = Number(amount);
   if (!Number.isFinite(value)) return '₹0';
   return `₹${inrFormatter.format(value)}`;
 }
 
-export function formatDate(value, { withYear = true } = {}) {
+export function formatDate(value, { withYear = true, language = 'en' } = {}) {
   if (!value) return '—';
   const date = value instanceof Date ? value : new Date(value);
   if (Number.isNaN(date.getTime())) return '—';
-  return date.toLocaleDateString('en-IN', {
+  return date.toLocaleDateString(getLocale(language), {
     day: 'numeric',
     month: 'short',
     ...(withYear ? { year: 'numeric' } : {}),
   });
 }
 
-export function formatDateTime(value) {
+export function formatDateTime(value, language = 'en') {
   if (!value) return '—';
   const date = value instanceof Date ? value : new Date(value);
   if (Number.isNaN(date.getTime())) return '—';
-  return date.toLocaleString('en-IN', {
+  return date.toLocaleString(getLocale(language), {
     day: 'numeric',
     month: 'short',
     year: 'numeric',

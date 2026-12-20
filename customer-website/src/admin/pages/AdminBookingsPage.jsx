@@ -16,6 +16,7 @@ import { Alert } from '../../components/Alert';
 import { Button } from '../../components/Button';
 import { fieldClassName } from '../../components/FormField';
 import { StatusBadge } from '../../components/StatusBadge';
+import { useLanguage } from '../../hooks/useLanguage';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import {
   cancelAdminBooking,
@@ -42,9 +43,14 @@ const STATUS_OPTIONS = ['All', 'Pending', 'Confirmed', 'Completed', 'Cancelled',
 const PAYMENT_OPTIONS = ['Unpaid', 'Pending', 'Paid', 'Refunded'];
 
 export function AdminBookingsPage() {
+  const { language, t, tr } = useLanguage();
+
   usePageMeta({
-    title: 'Booking Management | Admin Console',
-    description: 'Search, filter, confirm, reject, cancel, and manage Forever Moments bookings.',
+    title: tr('Booking Management | Admin Console', 'बुकिंग व्यवस्थापन | अ‍ॅडमिन कन्सोल'),
+    description: tr(
+      'Search, filter, confirm, reject, cancel, and manage Forever Moments bookings.',
+      'बुकिंग्ज शोधा, फिल्टर करा, निश्चित किंवा रद्द करा आणि व्यवस्थापित करा.'
+    ),
   });
 
   const [bookings, setBookings] = useState([]);
@@ -206,18 +212,21 @@ export function AdminBookingsPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-champagne">
-            Reservations &amp; Enquiries
+            {tr('Reservations & Enquiries', 'आरक्षण आणि चौकश्या')}
           </p>
           <h1 className="mt-1 font-display text-3xl font-semibold text-white">
-            Booking Management
+            {tr('Booking Management', 'बुकिंग व्यवस्थापन')}
           </h1>
           <p className="mt-1 text-sm text-muted-text">
-            Confirmations re-verify live slot availability in MongoDB to prevent double booking.
+            {tr(
+              'Confirmations re-verify live slot availability in MongoDB to prevent double booking.',
+              'दुहेरी बुकिंग टाळण्यासाठी पुष्टी करण्यापूर्वी थेट स्लॉट उपलब्धता पुन्हा तपासली जाते.'
+            )}
           </p>
         </div>
         <Button onClick={loadBookings} variant="secondary" size="sm" disabled={loading}>
           <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
-          Refresh
+          {tr('Refresh', 'रिफ्रेश करा')}
         </Button>
       </div>
 
@@ -232,14 +241,17 @@ export function AdminBookingsPage() {
               setSearch(e.target.value);
               setPage(1);
             }}
-            placeholder="Search ref ID, customer name, phone or email…"
+            placeholder={tr(
+              'Search ref ID, customer name, phone or email…',
+              'बुकिंग क्र., ग्राहकाचे नाव, फोन किंवा ईमेल शोधा…'
+            )}
             className={`${fieldClassName} pl-10`}
           />
         </div>
 
         <input
           type="date"
-          aria-label="Filter by booking date"
+          aria-label={tr('Filter by booking date', 'तारीखानुसार फिल्टर करा')}
           value={dateFilter}
           onChange={(e) => {
             setDateFilter(e.target.value);
@@ -249,7 +261,7 @@ export function AdminBookingsPage() {
         />
 
         <select
-          aria-label="Filter by package"
+          aria-label={tr('Filter by package', 'पॅकेजानुसार फिल्टर करा')}
           value={packageFilter}
           onChange={(e) => {
             setPackageFilter(e.target.value);
@@ -257,7 +269,7 @@ export function AdminBookingsPage() {
           }}
           className={fieldClassName}
         >
-          <option value="">All Packages</option>
+          <option value="">{tr('All Packages', 'सर्व पॅकेजेस')}</option>
           {packages.map((pkg) => (
             <option key={pkg._id} value={pkg._id}>
               {pkg.name}
@@ -266,7 +278,7 @@ export function AdminBookingsPage() {
         </select>
 
         <select
-          aria-label="Filter by status"
+          aria-label={tr('Filter by status', 'स्थितीनुसार फिल्टर करा')}
           value={statusFilter}
           onChange={(e) => {
             setStatusFilter(e.target.value);
@@ -276,7 +288,7 @@ export function AdminBookingsPage() {
         >
           {STATUS_OPTIONS.map((status) => (
             <option key={status} value={status}>
-              Status: {status}
+              {tr('Status:', 'स्थिती:')} {status === 'All' ? t('common.all') : t(`status.${status}`)}
             </option>
           ))}
         </select>
@@ -288,7 +300,7 @@ export function AdminBookingsPage() {
               onClick={clearFilters}
               className="cursor-pointer text-xs font-medium text-champagne hover:underline"
             >
-              Clear all filters
+              {tr('Clear all filters', 'सर्व फिल्टर्स काढा')}
             </button>
           </div>
         )}
@@ -309,7 +321,7 @@ export function AdminBookingsPage() {
         </div>
       ) : bookings.length === 0 ? (
         <div className="rounded-3xl border border-dashed border-charcoal-border bg-charcoal/50 p-12 text-center text-sm text-muted-text">
-          No bookings found for the selected filters.
+          {tr('No bookings found for the selected filters.', 'निवडलेल्या फिल्टरनुसार कोणतेही बुकिंग सापडले नाही.')}
         </div>
       ) : (
         <div className="space-y-3">
@@ -335,12 +347,12 @@ export function AdminBookingsPage() {
                       <StatusBadge status={booking.paymentStatus} kind="payment" />
                       {holdExpired && (
                         <span className="rounded-full border border-amber-400/40 bg-amber-400/10 px-2.5 py-0.5 text-[10px] text-amber-200">
-                          Hold expired
+                          {tr('Hold expired', 'वेळ मर्यादा संपली')}
                         </span>
                       )}
                       {booking.cancellationRequested && (
                         <span className="rounded-full border border-blush/40 bg-blush/10 px-2.5 py-0.5 text-[10px] text-blush">
-                          Cancellation requested
+                          {tr('Cancellation requested', 'रद्द करण्याची विनंती')}
                         </span>
                       )}
                     </div>
@@ -356,8 +368,8 @@ export function AdminBookingsPage() {
                     <p className="text-xs text-muted-text">
                       <strong className="text-white">{booking.selectedPackageName}</strong>
                       {booking.packageVariantLabel ? ` (${booking.packageVariantLabel})` : ''} ·{' '}
-                      {booking.occasion} · {booking.numberOfGuests} guests ·{' '}
-                      <strong className="text-white">{formatDate(booking.bookingDate)}</strong> (
+                      {booking.occasion} · {booking.numberOfGuests} {tr('guests', 'पाहुणे')} ·{' '}
+                      <strong className="text-white">{formatDate(booking.bookingDate, { language })}</strong> (
                       {formatTimeRange(booking.startTime, booking.endTime)}) ·{' '}
                       <strong className="text-champagne">
                         {formatCurrency(booking.totalAmount)}
@@ -369,7 +381,7 @@ export function AdminBookingsPage() {
                       !holdExpired && (
                         <p className="inline-flex items-center gap-1 text-[11px] text-blush">
                           <Clock3 className="h-3 w-3" />
-                          Temporary hold until {formatDateTime(booking.holdExpiresAt)}
+                          {tr('Temporary hold until', 'तात्पुरती वेळ मर्यादा:')} {formatDateTime(booking.holdExpiresAt, language)}
                         </p>
                       )}
                   </div>
@@ -384,7 +396,7 @@ export function AdminBookingsPage() {
                           className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full bg-emerald-400 px-3.5 text-xs font-semibold text-deep-black hover:bg-emerald-300 disabled:opacity-50"
                         >
                           <CheckCircle2 className="h-3.5 w-3.5" />
-                          Confirm
+                          {tr('Confirm', 'निश्चित करा')}
                         </button>
                         <button
                           type="button"
@@ -393,7 +405,7 @@ export function AdminBookingsPage() {
                           className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full border border-red-400/40 px-3.5 text-xs font-medium text-red-300 hover:bg-red-400/15 disabled:opacity-50"
                         >
                           <XCircle className="h-3.5 w-3.5" />
-                          Reject
+                          {tr('Reject', 'नाकारा')}
                         </button>
                       </>
                     )}
@@ -405,7 +417,7 @@ export function AdminBookingsPage() {
                         onClick={() => handleStatusUpdate(booking, 'Completed')}
                         className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full border border-sky-400/50 bg-sky-400/15 px-3.5 text-xs font-semibold text-sky-200 hover:bg-sky-400/25 disabled:opacity-50"
                       >
-                        Mark Completed
+                        {tr('Mark Completed', 'पूर्ण झाले')}
                       </button>
                     )}
 
@@ -416,7 +428,7 @@ export function AdminBookingsPage() {
                         onClick={() => handleStatusUpdate(booking, 'Cancelled')}
                         className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full border border-charcoal-border px-3.5 text-xs font-medium text-muted-text hover:border-blush/50 hover:text-blush disabled:opacity-50"
                       >
-                        Cancel
+                        {tr('Cancel', 'रद्द करा')}
                       </button>
                     )}
 
@@ -429,7 +441,7 @@ export function AdminBookingsPage() {
                     >
                       {PAYMENT_OPTIONS.map((p) => (
                         <option key={p} value={p}>
-                          Payment: {p}
+                          {tr('Payment:', 'पेमेंट:')} {t(`status.${p}`)}
                         </option>
                       ))}
                     </select>
@@ -440,7 +452,7 @@ export function AdminBookingsPage() {
                       className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full border border-champagne/40 px-3.5 text-xs font-medium text-champagne hover:bg-champagne hover:text-deep-black"
                     >
                       <Eye className="h-3.5 w-3.5" />
-                      Details &amp; Notes
+                      {tr('Details & Notes', 'तपशील व नोंदी')}
                     </button>
 
                     {booking.phoneNumber && (

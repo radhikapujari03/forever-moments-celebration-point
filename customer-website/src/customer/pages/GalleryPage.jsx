@@ -2,15 +2,23 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Expand, RefreshCw } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useAppContext } from '../../hooks/useAppContext';
+import { useLanguage } from '../../hooks/useLanguage';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import { fetchGallery, resolveBackendAssetUrl } from '../../services/publicService';
 import { Alert, Button, LightboxModal, SectionHeading } from '../components';
 
 export function GalleryPage({ onBookNow }) {
+  const { tr } = useLanguage();
+
   usePageMeta({
-    title: 'Celebration Gallery | Forever Moments Celebration Point',
-    description:
+    title: tr(
+      'Celebration Gallery | Forever Moments Celebration Point',
+      'सेलिब्रेशन गॅलरी | फॉरेव्हर मोमेंट्स सेलिब्रेशन पॉईंट'
+    ),
+    description: tr(
       'Browse celebration decorations, balloon setups, private mini theatre, and surprise venue photography at Forever Moments Celebration Point.',
+      'सजावट, बलून सेटअप्स, मिनी थिएटर आणि सरप्राइज हॉलचे फोटो पहा.'
+    ),
   });
 
   const { siteSettings } = useAppContext();
@@ -74,16 +82,19 @@ export function GalleryPage({ onBookNow }) {
     return (
       <div className="mx-auto max-w-2xl px-4 py-24 text-center">
         <SectionHeading
-          eyebrow="Gallery"
-          title="Gallery Temporarily Hidden"
-          subtitle="Our celebration gallery is currently hidden while we refresh our venue showcase."
+          eyebrow={tr('Gallery', 'गॅलरी')}
+          title={tr('Gallery Temporarily Hidden', 'गॅलरी तात्पुरती लपवली आहे')}
+          subtitle={tr(
+            'Our celebration gallery is currently hidden while we refresh our venue showcase.',
+            'नवीन फोटो अपडेट करत असल्याने गॅलरी तात्पुरती बंद आहे.'
+          )}
         />
         <div className="mt-8 flex justify-center gap-3">
           <Button to="/packages" variant="primary">
-            Explore Packages
+            {tr('Explore Packages', 'पॅकेजेस पहा')}
           </Button>
           <Button to="/" variant="secondary">
-            Back to Home
+            {tr('Back to Home', 'मुख्यपृष्ठावर जा')}
           </Button>
         </div>
       </div>
@@ -94,9 +105,12 @@ export function GalleryPage({ onBookNow }) {
     <div className="py-14 sm:py-20">
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeading
-          eyebrow="Forever Moments Visual Showcase"
-          title="Celebration Gallery"
-          subtitle="Explore the atmosphere, decorations, private mini theatre, and surprise setups crafted for unforgettable milestones."
+          eyebrow={tr('Forever Moments Visual Showcase', 'फॉरेव्हर मोमेंट्स फोटो गॅलरी')}
+          title={tr('Celebration Gallery', 'सेलिब्रेशन गॅलरी')}
+          subtitle={tr(
+            'Explore the atmosphere, decorations, private mini theatre, and surprise setups crafted for unforgettable milestones.',
+            'आमची सजावट, रोमँटिक लाइटिंग, खाजगी मिनी थिएटर आणि सरप्राइज सेटअप्स पहा.'
+          )}
         />
 
         {categories.length > 1 && (
@@ -123,7 +137,7 @@ export function GalleryPage({ onBookNow }) {
                       : 'border-charcoal-border bg-charcoal text-muted-text hover:border-champagne/45 hover:text-white'
                   }`}
                 >
-                  {category}
+                  {category === 'All' ? tr('All', 'सर्व') : category}
                 </button>
               );
             })}
@@ -144,14 +158,20 @@ export function GalleryPage({ onBookNow }) {
             <Alert variant="error">{error}</Alert>
             <Button onClick={loadGallery} variant="secondary" size="sm">
               <RefreshCw className="h-4 w-4" />
-              Retry Loading Gallery
+              {tr('Retry Loading Gallery', 'गॅलरी पुन्हा लोड करा')}
             </Button>
           </div>
         ) : filteredItems.length === 0 ? (
           <div className="mx-auto mt-12 max-w-xl rounded-3xl border border-charcoal-border bg-charcoal/70 p-8 text-center text-sm text-muted-text">
             {items.length === 0
-              ? 'No gallery photographs are published yet. Please check back soon.'
-              : 'No gallery photographs match this category.'}
+              ? tr(
+                  'No gallery photographs are published yet. Please check back soon.',
+                  'अद्याप गॅलरी फोटो प्रसिद्ध केलेले नाहीत. कृपया लवकरच पुन्हा तपासा.'
+                )
+              : tr(
+                  'No gallery photographs match this category.',
+                  'या श्रेणीत कोणतेही फोटो उपलब्ध नाहीत.'
+                )}
           </div>
         ) : (
           <div className="mt-12 columns-1 gap-5 space-y-5 sm:columns-2 lg:columns-3">
@@ -174,7 +194,7 @@ export function GalleryPage({ onBookNow }) {
                 aria-label={`Open ${item.title} in full-screen gallery view`}
                 className="group relative break-inside-avoid cursor-pointer overflow-hidden rounded-2xl border border-charcoal-border bg-charcoal shadow-xl shadow-black/30 transition-colors hover:border-champagne/55"
               >
-                <div className={`relative w-full overflow-hidden ${item.aspectClass}`}>
+                <div className={`theme-photo-overlay relative w-full overflow-hidden ${item.aspectClass}`}>
                   <img
                     src={item.src}
                     alt={item.alt}
@@ -206,18 +226,21 @@ export function GalleryPage({ onBookNow }) {
         <div className="flex flex-col items-center justify-between gap-6 rounded-3xl border border-champagne/35 bg-charcoal/80 p-8 text-center sm:flex-row sm:text-left">
           <div>
             <h3 className="font-display text-2xl font-semibold text-white">
-              Ready to Create Your Own Celebration Moment?
+              {tr('Ready to Create Your Own Celebration Moment?', 'तुमचा खास सेलिब्रेशन क्षण घडवण्यास तयार आहात?')}
             </h3>
             <p className="mt-1 text-sm text-muted-text">
-              Explore our packages or check open slots to reserve your date.
+              {tr(
+                'Explore our packages or check open slots to reserve your date.',
+                'आमची पॅकेजेस पहा किंवा उपलब्ध वेळ स्लॉट तपासा.'
+              )}
             </p>
           </div>
           <div className="flex flex-wrap justify-center gap-3">
             <Button onClick={() => onBookNow?.()} variant="primary">
-              Book Your Celebration
+              {tr('Book Your Celebration', 'सेलिब्रेशन बुक करा')}
             </Button>
             <Button to="/packages" variant="secondary">
-              View Packages
+              {tr('View Packages', 'पॅकेजेस पहा')}
             </Button>
           </div>
         </div>

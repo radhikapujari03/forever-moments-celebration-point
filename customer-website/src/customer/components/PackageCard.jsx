@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Check, Clock, Crown, Heart, Sparkles, Users } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { useLanguage } from '../../hooks/useLanguage';
 import { formatCurrency } from '../../utils/format';
 import { Button } from '../../components/Button';
 
@@ -45,9 +46,11 @@ export function PackageCard({
   onBookNow,
   viewDetailsTo = '/packages',
   showViewDetails = true,
-  bookButtonLabel = 'Book Now',
+  bookButtonLabel,
   showVariantBreakdown = false,
 }) {
+  const { tr } = useLanguage();
+  const resolvedBookLabel = bookButtonLabel || tr('Book Now', 'आत्ता बुक करा');
   const hasVariants = Array.isArray(pkg.variants) && pkg.variants.length > 0;
   const [selectedVariantId, setSelectedVariantId] = useState(
     hasVariants ? pkg.variants[0].id : null
@@ -142,7 +145,7 @@ export function PackageCard({
           )}
           {savings > 0 && (
             <span className="rounded-full border border-charcoal-border bg-deep-black/80 px-2.5 py-0.5 text-[11px] font-medium text-champagne-light">
-              Save {formatCurrency(savings)}
+              {tr('Save', 'बचत')} {formatCurrency(savings)}
             </span>
           )}
         </div>
@@ -169,7 +172,7 @@ export function PackageCard({
 
         <div className="mt-6 border-t border-charcoal-border pt-5">
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-text">
-            Package Inclusions
+            {tr('Package Inclusions', 'पॅकेजमधील सुविधा')}
           </p>
           <ul className="mt-3 space-y-2.5 text-sm text-white/90">
             {pkg.includes.map((item) => (
@@ -185,7 +188,7 @@ export function PackageCard({
       <div className="mt-7 flex flex-col gap-2.5 sm:flex-row">
         {showViewDetails && (
           <Button to={viewDetailsTo} variant="secondary" size="md" className="flex-1">
-            View Details
+            {tr('View Details', 'संपूर्ण माहिती')}
           </Button>
         )}
         <Button
@@ -199,7 +202,7 @@ export function PackageCard({
           size="md"
           className={`flex-1 ${theme.buttonExtra}`}
         >
-          {bookButtonLabel}
+          {resolvedBookLabel}
         </Button>
       </div>
     </motion.article>

@@ -1,5 +1,6 @@
 import { MessageCircle } from 'lucide-react';
 import { useAppContext } from '../../hooks/useAppContext';
+import { useLanguage } from '../../hooks/useLanguage';
 import { Button } from '../../components/Button';
 
 /**
@@ -7,7 +8,7 @@ import { Button } from '../../components/Button';
  * BusinessSettings, or navigates to /contact / invokes onFallbackAction.
  */
 export function WhatsAppButton({
-  label = 'Enquire on WhatsApp',
+  label,
   message,
   variant = 'primary',
   size = 'md',
@@ -15,6 +16,8 @@ export function WhatsAppButton({
   onFallbackAction,
 }) {
   const { siteSettings } = useAppContext();
+  const { tr } = useLanguage();
+  const resolvedLabel = label || tr('Enquire on WhatsApp', 'व्हॉट्सअ‍ॅपवर चौकशी करा');
   const businessName =
     siteSettings?.businessName || 'Forever Moments Celebration Point';
   const defaultMessage =
@@ -35,7 +38,7 @@ export function WhatsAppButton({
           className={className}
         >
           <MessageCircle className="h-4 w-4" />
-          <span>{label}</span>
+          <span>{resolvedLabel}</span>
         </Button>
       );
     }
@@ -46,10 +49,10 @@ export function WhatsAppButton({
         variant={variant}
         size={size}
         className={className}
-        title="WhatsApp contact number pending setup"
+        title={tr('WhatsApp contact number pending setup', 'व्हॉट्सअ‍ॅप क्रमांक सेट करणे बाकी आहे')}
       >
         <MessageCircle className="h-4 w-4" />
-        <span>{label}</span>
+        <span>{resolvedLabel}</span>
       </Button>
     );
   }
@@ -68,7 +71,7 @@ export function WhatsAppButton({
       className={className}
     >
       <MessageCircle className="h-4 w-4" />
-      <span>{label}</span>
+      <span>{resolvedLabel}</span>
     </Button>
   );
 }

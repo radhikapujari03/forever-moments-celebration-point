@@ -4,6 +4,7 @@ import { Alert } from '../../components/Alert';
 import { Button } from '../../components/Button';
 import { fieldClassName } from '../../components/FormField';
 import { StatusBadge } from '../../components/StatusBadge';
+import { useLanguage } from '../../hooks/useLanguage';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import {
   fetchAdminCustomerBookings,
@@ -12,9 +13,14 @@ import {
 import { formatCurrency, formatDate, formatTimeRange } from '../../utils/format';
 
 export function AdminCustomersPage() {
+  const { language, tr } = useLanguage();
+
   usePageMeta({
-    title: 'Customers | Admin Console',
-    description: 'Search registered customers, inspect details, and review booking history.',
+    title: tr('Customers | Admin Console', 'ग्राहक | अ‍ॅडमिन कन्सोल'),
+    description: tr(
+      'Search registered customers, inspect details, and review booking history.',
+      'नोंदणीकृत ग्राहक शोधा, तपशील पहा आणि बुकिंग इतिहास तपासा.'
+    ),
   });
 
   const [customers, setCustomers] = useState([]);
@@ -67,18 +73,21 @@ export function AdminCustomersPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-champagne">
-            Directory
+            {tr('Directory', 'निर्देशिका')}
           </p>
           <h1 className="mt-1 font-display text-3xl font-semibold text-white">
-            Customer Management
+            {tr('Customer Management', 'ग्राहक व्यवस्थापन')}
           </h1>
           <p className="mt-1 text-sm text-muted-text">
-            Search customers by name, phone, or email and view their complete booking history.
+            {tr(
+              'Search customers by name, phone, or email and view their complete booking history.',
+              'नाव, फोन किंवा ईमेलनुसार ग्राहक शोधा आणि त्यांचा संपूर्ण बुकिंग इतिहास पहा.'
+            )}
           </p>
         </div>
         <Button onClick={loadCustomers} variant="secondary" size="sm" disabled={loading}>
           <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
-          Refresh
+          {tr('Refresh', 'रिफ्रेश करा')}
         </Button>
       </div>
 
@@ -88,7 +97,7 @@ export function AdminCustomersPage() {
           type="search"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search customer by name or phone…"
+          placeholder={tr('Search customer by name or phone…', 'नाव किंवा फोन नंबरनुसार शोधा…')}
           className={`${fieldClassName} pl-10`}
         />
       </div>
@@ -103,7 +112,7 @@ export function AdminCustomersPage() {
         </div>
       ) : customers.length === 0 ? (
         <div className="rounded-3xl border border-dashed border-charcoal-border bg-charcoal/50 p-10 text-center text-sm text-muted-text">
-          No customers found.
+          {tr('No customers found.', 'कोणतेही ग्राहक सापडले नाहीत.')}
         </div>
       ) : (
         <div className="overflow-hidden rounded-2xl border border-charcoal-border bg-charcoal/80">
@@ -111,13 +120,13 @@ export function AdminCustomersPage() {
             <table className="w-full min-w-[720px] text-left text-xs">
               <thead>
                 <tr className="border-b border-charcoal-border bg-deep-black/40 text-[10px] uppercase tracking-[0.14em] text-muted-text">
-                  <th className="px-5 py-3.5">Customer</th>
-                  <th className="px-4 py-3.5">Phone</th>
-                  <th className="px-4 py-3.5">Email</th>
-                  <th className="px-4 py-3.5">Bookings</th>
-                  <th className="px-4 py-3.5">Paid Spend</th>
-                  <th className="px-4 py-3.5">Joined</th>
-                  <th className="px-4 py-3.5 text-right">History</th>
+                  <th className="px-5 py-3.5">{tr('Customer', 'ग्राहक')}</th>
+                  <th className="px-4 py-3.5">{tr('Phone', 'फोन')}</th>
+                  <th className="px-4 py-3.5">{tr('Email', 'ईमेल')}</th>
+                  <th className="px-4 py-3.5">{tr('Bookings', 'बुकिंग्ज')}</th>
+                  <th className="px-4 py-3.5">{tr('Paid Spend', 'भरलेली रक्कम')}</th>
+                  <th className="px-4 py-3.5">{tr('Joined', 'नोंदणी तारीख')}</th>
+                  <th className="px-4 py-3.5 text-right">{tr('History', 'इतिहास')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-charcoal-border/60">
@@ -133,7 +142,7 @@ export function AdminCustomersPage() {
                       {formatCurrency(c.paidTotal ?? 0)}
                     </td>
                     <td className="px-4 py-3.5 text-muted-text">
-                      {formatDate(c.createdAt)}
+                      {formatDate(c.createdAt, { language })}
                     </td>
                     <td className="px-4 py-3.5 text-right">
                       <button
@@ -142,7 +151,7 @@ export function AdminCustomersPage() {
                         className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-champagne/40 px-3 py-1.5 text-[11px] font-medium text-champagne hover:bg-champagne hover:text-deep-black"
                       >
                         <Eye className="h-3.5 w-3.5" />
-                        View
+                        {tr('View', 'पहा')}
                       </button>
                     </td>
                   </tr>
@@ -165,7 +174,7 @@ export function AdminCustomersPage() {
             <div className="flex items-start justify-between gap-4 border-b border-charcoal-border pb-4">
               <div>
                 <p className="text-[10px] uppercase tracking-[0.2em] text-champagne">
-                  Customer Profile
+                  {tr('Customer Profile', 'ग्राहक प्रोफाइल')}
                 </p>
                 <h2 className="mt-1 font-display text-2xl font-semibold text-white">
                   {selectedCustomer.fullName}
@@ -174,7 +183,7 @@ export function AdminCustomersPage() {
               <button
                 type="button"
                 onClick={() => setSelectedCustomer(null)}
-                aria-label="Close customer profile"
+                aria-label={tr('Close customer profile', 'प्रोफाइल बंद करा')}
                 className="cursor-pointer rounded-full border border-charcoal-border p-2 text-muted-text hover:text-white"
               >
                 <X className="h-4 w-4" />
@@ -184,7 +193,7 @@ export function AdminCustomersPage() {
             <div className="mt-4 grid gap-3 text-xs sm:grid-cols-3">
               <div className="flex items-center gap-2 rounded-xl border border-charcoal-border bg-deep-black/40 p-3">
                 <Phone className="h-4 w-4 text-champagne" />
-                <span>{selectedCustomer.phone || 'No phone'}</span>
+                <span>{selectedCustomer.phone || tr('No phone', 'फोन नाही')}</span>
               </div>
               <div className="flex items-center gap-2 rounded-xl border border-charcoal-border bg-deep-black/40 p-3 sm:col-span-2">
                 <Mail className="h-4 w-4 text-champagne" />
@@ -194,14 +203,14 @@ export function AdminCustomersPage() {
 
             <h3 className="mt-5 flex items-center gap-2 font-display text-lg font-semibold text-white">
               <UserRound className="h-4 w-4 text-champagne" />
-              Booking History ({history.length})
+              {tr('Booking History', 'बुकिंग इतिहास')} ({history.length})
             </h3>
 
             {historyLoading ? (
               <div className="mt-3 h-28 animate-pulse rounded-2xl bg-deep-black/40" />
             ) : history.length === 0 ? (
               <p className="mt-3 rounded-2xl border border-dashed border-charcoal-border bg-deep-black/30 p-6 text-center text-xs text-muted-text">
-                No bookings found for this customer yet.
+                {tr('No bookings found for this customer yet.', 'या ग्राहकासाठी अद्याप कोणतेही बुकिंग नाही.')}
               </p>
             ) : (
               <ul className="mt-3 space-y-2">
@@ -216,7 +225,7 @@ export function AdminCustomersPage() {
                         {b.selectedPackageName} · {b.occasion}
                       </p>
                       <p className="text-muted-text">
-                        {formatDate(b.bookingDate)} · {formatTimeRange(b.startTime, b.endTime)}
+                        {formatDate(b.bookingDate, { language })} · {formatTimeRange(b.startTime, b.endTime)}
                       </p>
                     </div>
                     <div className="flex flex-col items-end gap-1">

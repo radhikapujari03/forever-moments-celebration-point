@@ -1,9 +1,11 @@
 import { useEffect } from 'react';
 import { Sparkles, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { useLanguage } from '../../hooks/useLanguage';
 import { BookingEnquiryForm } from './BookingEnquiryForm';
 
 export function BookingModal({ isOpen, onClose, initialSelection }) {
+  const { tr } = useLanguage();
   useEffect(() => {
     if (!isOpen) return undefined;
     const handleKeyDown = (event) => {
@@ -40,19 +42,19 @@ export function BookingModal({ isOpen, onClose, initialSelection }) {
               <div>
                 <span className="inline-flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.2em] text-champagne">
                   <Sparkles className="h-3.5 w-3.5" />
-                  WhatsApp &amp; Direct Enquiry
+                  {tr('WhatsApp & Direct Enquiry', 'व्हॉट्सअ‍ॅप आणि थेट चौकशी')}
                 </span>
                 <h3
                   id="booking-modal-title"
                   className="mt-1 font-display text-2xl font-semibold text-white sm:text-3xl"
                 >
-                  Enquire About Your Celebration
+                  {tr('Enquire About Your Celebration', 'तुमच्या सेलिब्रेशनबद्दल चौकशी करा')}
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={onClose}
-                aria-label="Close enquiry dialog"
+                aria-label={tr('Close enquiry dialog', 'चौकशी खिडकी बंद करा')}
                 className="cursor-pointer rounded-full border border-charcoal-border p-2 text-muted-text transition-colors hover:border-champagne/50 hover:text-white"
               >
                 <X className="h-4 w-4" />

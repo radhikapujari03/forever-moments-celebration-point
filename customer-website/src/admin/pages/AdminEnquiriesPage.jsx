@@ -9,6 +9,7 @@ import {
 import { Alert } from '../../components/Alert';
 import { Button } from '../../components/Button';
 import { fieldClassName } from '../../components/FormField';
+import { useLanguage } from '../../hooks/useLanguage';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import {
   deleteAdminEnquiry,
@@ -28,9 +29,14 @@ function buildWhatsAppLink(enquiry) {
 }
 
 export function AdminEnquiriesPage() {
+  const { language, t, tr } = useLanguage();
+
   usePageMeta({
-    title: 'Enquiry Management | Admin Console',
-    description: 'View customer enquiries, update status, save internal notes, and follow up via WhatsApp.',
+    title: tr('Enquiry Management | Admin Console', 'चौकशी व्यवस्थापन | अ‍ॅडमिन कन्सोल'),
+    description: tr(
+      'View customer enquiries, update status, save internal notes, and follow up via WhatsApp.',
+      'ग्राहक चौकश्या पहा, स्थिती बदला, अंतर्गत नोंदी जतन करा आणि व्हॉट्सअ‍ॅपवर उत्तर द्या.'
+    ),
   });
 
   const [enquiries, setEnquiries] = useState([]);
@@ -102,18 +108,21 @@ export function AdminEnquiriesPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-champagne">
-            Customer Inbox
+            {tr('Customer Inbox', 'ग्राहक इनबॉक्स')}
           </p>
           <h1 className="mt-1 font-display text-3xl font-semibold text-white">
-            Enquiry Management
+            {tr('Enquiry Management', 'चौकशी व्यवस्थापन')}
           </h1>
           <p className="mt-1 text-sm text-muted-text">
-            Track enquiries, add internal notes, update statuses, and reply on WhatsApp in one click.
+            {tr(
+              'Track enquiries, add internal notes, update statuses, and reply on WhatsApp in one click.',
+              'चौकश्या पहा, नोंदी जोडा, स्थिती अपडेट करा आणि एका क्लिकवर व्हॉट्सअ‍ॅपवर उत्तर द्या.'
+            )}
           </p>
         </div>
         <Button onClick={load} variant="secondary" size="sm" disabled={loading}>
           <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
-          Refresh
+          {tr('Refresh', 'रिफ्रेश करा')}
         </Button>
       </div>
 
@@ -130,7 +139,15 @@ export function AdminEnquiriesPage() {
                   : 'border-charcoal-border bg-deep-black/50 text-muted-text hover:text-white'
               }`}
             >
-              {status}
+              {status === 'All'
+                ? t('common.all')
+                : status === 'New'
+                  ? tr('New', 'नवीन')
+                  : status === 'In Progress'
+                    ? tr('In Progress', 'प्रगतीपथावर')
+                    : status === 'Resolved'
+                      ? tr('Resolved', 'पूर्ण झालेले')
+                      : tr('Closed', 'बंद')}
             </button>
           ))}
         </div>
@@ -140,7 +157,7 @@ export function AdminEnquiriesPage() {
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search name, phone or message…"
+            placeholder={tr('Search name, phone or message…', 'नाव, फोन किंवा संदेश शोधा…')}
             className={`${fieldClassName} pl-9`}
           />
         </div>
@@ -161,7 +178,7 @@ export function AdminEnquiriesPage() {
         </div>
       ) : enquiries.length === 0 ? (
         <div className="rounded-3xl border border-dashed border-charcoal-border bg-charcoal/50 p-12 text-center text-sm text-muted-text">
-          No customer enquiries match this filter.
+          {tr('No customer enquiries match this filter.', 'या फिल्टरनुसार कोणतीही चौकशी सापडली नाही.')}
         </div>
       ) : (
         <div className="space-y-3">
@@ -186,7 +203,7 @@ export function AdminEnquiriesPage() {
                     <p className="text-xs text-muted-text">
                       {enquiry.phone}
                       {enquiry.email ? ` · ${enquiry.email}` : ''} ·{' '}
-                      {formatDateTime(enquiry.createdAt)}
+                      {formatDateTime(enquiry.createdAt, language)}
                     </p>
                     <p className="pt-1 text-xs font-semibold text-blush">
                       {enquiry.subject || 'Celebration Enquiry'}
@@ -245,7 +262,7 @@ export function AdminEnquiriesPage() {
                         [enquiry._id]: e.target.value,
                       }))
                     }
-                    placeholder="Add internal team notes…"
+                    placeholder={tr('Add internal team notes…', 'अंतर्गत टीम नोट्स जोडा…')}
                     className={`${fieldClassName} flex-1`}
                   />
                   <Button
@@ -260,7 +277,7 @@ export function AdminEnquiriesPage() {
                     }
                   >
                     <Save className="h-3.5 w-3.5" />
-                    Save Note
+                    {tr('Save Note', 'नोंद जतन करा')}
                   </Button>
                 </div>
               </article>

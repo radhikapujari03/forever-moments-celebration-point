@@ -1,32 +1,43 @@
 import { Clock, ExternalLink, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { BookingEnquiryForm, SectionHeading, WhatsAppButton } from '../components';
 import { useAppContext } from '../../hooks/useAppContext';
+import { useLanguage } from '../../hooks/useLanguage';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import { formatTimeLabel } from '../../utils/format';
 
 export function ContactPage() {
+  const { tr } = useLanguage();
+
   usePageMeta({
-    title: 'Contact Us | Forever Moments Celebration Point',
-    description:
+    title: tr(
+      'Contact Us | Forever Moments Celebration Point',
+      'संपर्क | फॉरेव्हर मोमेंट्स सेलिब्रेशन पॉईंट'
+    ),
+    description: tr(
       'Get in touch, view our venue location and operating hours, or send a direct WhatsApp or online enquiry for your celebration.',
+      'आमचा पत्ता, कामाची वेळ पहा किंवा व्हॉट्सअ‍ॅप व ऑनलाइन चौकशी पाठवा.'
+    ),
   });
 
   const { siteSettings } = useAppContext();
 
   const businessName =
-    siteSettings?.businessName || 'Forever Moments Celebration Point';
+    siteSettings?.businessName || tr('Forever Moments Celebration Point', 'फॉरेव्हर मोमेंट्स सेलिब्रेशन पॉईंट');
   const operatingHours =
     siteSettings?.openTime && siteSettings?.closeTime
       ? `${formatTimeLabel(siteSettings.openTime)} – ${formatTimeLabel(siteSettings.closeTime)}`
-      : 'Not configured yet';
+      : tr('Not configured yet', 'अद्याप सेट केलेले नाही');
 
   return (
     <div className="py-14 sm:py-20">
       <section className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <SectionHeading
-          eyebrow="Enquiries & Location"
-          title="Contact Forever Moments"
-          subtitle="Have questions about decor, custom cakes, or group celebrations? Send an enquiry below or chat with us directly on WhatsApp."
+          eyebrow={tr('Enquiries & Location', 'चौकशी आणि ठिकाण')}
+          title={tr('Contact Forever Moments', 'फॉरेव्हर मोमेंट्सशी संपर्क साधा')}
+          subtitle={tr(
+            'Have questions about decor, custom cakes, or group celebrations? Send an enquiry below or chat with us directly on WhatsApp.',
+            'सजावट, केक किंवा ग्रुप सेलिब्रेशनबद्दल प्रश्न आहेत? खाली चौकशी पाठवा किंवा व्हॉट्सअ‍ॅपवर संपर्क साधा.'
+          )}
         />
 
         <div className="mt-12 grid gap-8 lg:grid-cols-12">
@@ -44,7 +55,7 @@ export function ContactPage() {
                 <div className="flex items-start gap-3">
                   <Phone className="mt-0.5 h-4 w-4 shrink-0 text-champagne" />
                   <div>
-                    <dt className="font-medium text-white">Phone Number</dt>
+                    <dt className="font-medium text-white">{tr('Phone Number', 'फोन नंबर')}</dt>
                     <dd className="mt-0.5">
                       {siteSettings?.contactNumber ? (
                         <a
@@ -54,7 +65,7 @@ export function ContactPage() {
                           {siteSettings.contactNumber}
                         </a>
                       ) : (
-                        'Not configured yet'
+                        tr('Not configured yet', 'अद्याप सेट केलेले नाही')
                       )}
                     </dd>
                   </div>
@@ -62,9 +73,9 @@ export function ContactPage() {
                 <div className="flex items-start gap-3">
                   <MessageCircle className="mt-0.5 h-4 w-4 shrink-0 text-champagne" />
                   <div>
-                    <dt className="font-medium text-white">WhatsApp Booking Number</dt>
+                    <dt className="font-medium text-white">{tr('WhatsApp Booking Number', 'व्हॉट्सअ‍ॅप बुकिंग नंबर')}</dt>
                     <dd className="mt-0.5">
-                      {siteSettings?.whatsappNumber || 'Not configured yet'}
+                      {siteSettings?.whatsappNumber || tr('Not configured yet', 'अद्याप सेट केलेले नाही')}
                     </dd>
                   </div>
                 </div>
@@ -72,7 +83,7 @@ export function ContactPage() {
                   <div className="flex items-start gap-3">
                     <Mail className="mt-0.5 h-4 w-4 shrink-0 text-champagne" />
                     <div>
-                      <dt className="font-medium text-white">Email</dt>
+                      <dt className="font-medium text-white">{tr('Email', 'ईमेल')}</dt>
                       <dd className="mt-0.5">
                         <a
                           href={`mailto:${siteSettings.contactEmail}`}
@@ -87,9 +98,9 @@ export function ContactPage() {
                 <div className="flex items-start gap-3">
                   <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-champagne" />
                   <div>
-                    <dt className="font-medium text-white">Venue Address</dt>
+                    <dt className="font-medium text-white">{tr('Venue Address', 'ठिकाणाचा पत्ता')}</dt>
                     <dd className="mt-0.5">
-                      {siteSettings?.businessAddress || 'Not configured yet'}
+                      {siteSettings?.businessAddress || tr('Not configured yet', 'अद्याप सेट केलेले नाही')}
                     </dd>
                     {siteSettings?.googleMapsUrl && (
                       <a
@@ -99,7 +110,7 @@ export function ContactPage() {
                         className="mt-1.5 inline-flex items-center gap-1 text-xs font-medium text-champagne hover:underline"
                       >
                         <ExternalLink className="h-3.5 w-3.5" />
-                        View on Google Maps
+                        {tr('View on Google Maps', 'Google Maps वर पहा')}
                       </a>
                     )}
                   </div>
@@ -107,7 +118,7 @@ export function ContactPage() {
                 <div className="flex items-start gap-3">
                   <Clock className="mt-0.5 h-4 w-4 shrink-0 text-champagne" />
                   <div>
-                    <dt className="font-medium text-white">Operating Hours</dt>
+                    <dt className="font-medium text-white">{tr('Operating Hours', 'कामाची वेळ')}</dt>
                     <dd className="mt-0.5">{operatingHours}</dd>
                   </div>
                 </div>
@@ -116,7 +127,7 @@ export function ContactPage() {
               {siteSettings?.whatsappNumber && (
                 <div className="mt-6 border-t border-charcoal-border pt-5">
                   <WhatsAppButton
-                    label="Chat on WhatsApp"
+                    label={tr('Chat on WhatsApp', 'व्हॉट्सअ‍ॅपवर चॅट करा')}
                     variant="outline"
                     size="sm"
                     className="w-full"

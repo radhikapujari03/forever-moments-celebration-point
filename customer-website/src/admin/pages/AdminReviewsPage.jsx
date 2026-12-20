@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { CheckCircle2, RefreshCw, Star, Trash2, XCircle } from 'lucide-react';
 import { Alert } from '../../components/Alert';
 import { Button } from '../../components/Button';
+import { useLanguage } from '../../hooks/useLanguage';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import {
   deleteAdminReview,
@@ -14,9 +15,14 @@ import { formatDate } from '../../utils/format';
 const REVIEW_FILTERS = ['All', 'Pending', 'Approved', 'Rejected'];
 
 export function AdminReviewsPage() {
+  const { language, tr } = useLanguage();
+
   usePageMeta({
-    title: 'Reviews Moderation | Admin Console',
-    description: 'Approve, reject, and manage customer reviews for Forever Moments Celebration Point.',
+    title: tr('Reviews Moderation | Admin Console', 'अभिप्राय व्यवस्थापन | अ‍ॅडमिन कन्सोल'),
+    description: tr(
+      'Approve, reject, and manage customer reviews for Forever Moments Celebration Point.',
+      'ग्राहकांचे अभिप्राय मंजूर, नाकार किंवा व्यवस्थापित करा.'
+    ),
   });
 
   const [reviews, setReviews] = useState([]);
@@ -89,18 +95,21 @@ export function AdminReviewsPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-champagne">
-            Testimonials
+            {tr('Testimonials', 'प्रतिक्रिया')}
           </p>
           <h1 className="mt-1 font-display text-3xl font-semibold text-white">
-            Reviews Moderation
+            {tr('Reviews Moderation', 'अभिप्राय व्यवस्थापन')}
           </h1>
           <p className="mt-1 text-sm text-muted-text">
-            Approve verified celebrations before they appear publicly.
+            {tr(
+              'Approve verified celebrations before they appear publicly.',
+              'अभिप्राय सार्वजनिकपणे दिसण्यापूर्वी त्यांची तपासणी व मंजुरी द्या.'
+            )}
           </p>
         </div>
         <Button onClick={load} variant="secondary" size="sm" disabled={loading}>
           <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
-          Refresh
+          {tr('Refresh', 'रिफ्रेश करा')}
         </Button>
       </div>
 
@@ -108,7 +117,7 @@ export function AdminReviewsPage() {
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="rounded-2xl border border-champagne/35 bg-champagne/10 p-4">
             <p className="text-[10px] uppercase tracking-[0.16em] text-muted-text">
-              Approved Average Rating
+              {tr('Approved Average Rating', 'मंजूर सरासरी रेटिंग')}
             </p>
             <p className="mt-2 flex items-center gap-2 font-display text-3xl font-semibold text-white">
               {summary.averageRating || 0}
@@ -117,7 +126,7 @@ export function AdminReviewsPage() {
           </div>
           <div className="rounded-2xl border border-charcoal-border bg-charcoal/80 p-4">
             <p className="text-[10px] uppercase tracking-[0.16em] text-muted-text">
-              Total Approved Reviews
+              {tr('Total Approved Reviews', 'एकूण मंजूर अभिप्राय')}
             </p>
             <p className="mt-2 font-display text-3xl font-semibold text-white">
               {summary.totalReviews ?? 0}
@@ -138,7 +147,13 @@ export function AdminReviewsPage() {
                 : 'border-charcoal-border bg-charcoal text-muted-text hover:text-white'
             }`}
           >
-            {status}
+            {status === 'All'
+              ? tr('All', 'सर्व')
+              : status === 'Pending'
+                ? tr('Pending', 'प्रलंबित')
+                : status === 'Approved'
+                  ? tr('Approved', 'मंजूर')
+                  : tr('Rejected', 'नाकारलेले')}
           </button>
         ))}
       </div>
@@ -158,7 +173,7 @@ export function AdminReviewsPage() {
         </div>
       ) : reviews.length === 0 ? (
         <div className="rounded-3xl border border-dashed border-charcoal-border bg-charcoal/50 p-12 text-center text-sm text-muted-text">
-          No reviews match this filter.
+          {tr('No reviews match this filter.', 'या फिल्टरनुसार कोणतेही अभिप्राय नाहीत.')}
         </div>
       ) : (
         <div className="space-y-3">
@@ -196,7 +211,7 @@ export function AdminReviewsPage() {
                       “{review.review}”
                     </p>
                     <p className="text-[11px] text-muted-text">
-                      Submitted {formatDate(review.createdAt)}
+                      {tr('Submitted', 'सादर केले:')} {formatDate(review.createdAt, { language })}
                     </p>
                   </div>
 
@@ -209,7 +224,7 @@ export function AdminReviewsPage() {
                         className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full bg-emerald-400 px-3.5 text-xs font-semibold text-deep-black hover:bg-emerald-300 disabled:opacity-50"
                       >
                         <CheckCircle2 className="h-3.5 w-3.5" />
-                        Approve
+                        {tr('Approve', 'मंजूर करा')}
                       </button>
                     )}
                     {review.approvalStatus !== 'Rejected' && (
@@ -220,7 +235,7 @@ export function AdminReviewsPage() {
                         className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full border border-red-400/40 px-3.5 text-xs text-red-300 hover:bg-red-400/10 disabled:opacity-50"
                       >
                         <XCircle className="h-3.5 w-3.5" />
-                        Reject
+                        {tr('Reject', 'नाकारा')}
                       </button>
                     )}
                     <button

@@ -1,30 +1,35 @@
 import { Link } from 'react-router-dom';
 import { Clock, ExternalLink, Mail, MapPin, Phone, Share2, Sparkles } from 'lucide-react';
 import { useAppContext } from '../../hooks/useAppContext';
+import { useLanguage } from '../../hooks/useLanguage';
 import { resolveBackendAssetUrl } from '../../services/publicService';
 import { formatTimeLabel } from '../../utils/format';
 
 const CURRENT_YEAR = new Date().getFullYear();
 
 const FOOTER_LINKS = [
-  { label: 'Home', to: '/' },
-  { label: 'About Us', to: '/about' },
-  { label: 'Packages', to: '/packages' },
-  { label: 'Gallery', to: '/gallery' },
-  { label: 'Facilities', to: '/facilities' },
-  { label: 'Availability', to: '/availability' },
-  { label: 'Book Now', to: '/book' },
-  { label: 'Contact', to: '/contact' },
+  { labelKey: 'nav.home', to: '/' },
+  { labelKey: 'nav.about', to: '/about' },
+  { labelKey: 'nav.packages', to: '/packages' },
+  { labelKey: 'nav.gallery', to: '/gallery' },
+  { labelKey: 'nav.facilities', to: '/facilities' },
+  { labelKey: 'nav.availability', to: '/availability' },
+  { label: 'Book Now', mrLabel: 'आत्ता बुक करा', to: '/book' },
+  { labelKey: 'nav.contact', to: '/contact' },
 ];
 
 export function Footer() {
   const { siteSettings } = useAppContext();
+  const { t, tr } = useLanguage();
 
   const businessName =
-    siteSettings?.businessName || 'Forever Moments Celebration Point';
+    siteSettings?.businessName || t('brandName');
   const businessDescription =
     siteSettings?.businessDescription ||
-    'Celebrate birthdays, anniversaries and special moments in a beautiful private celebration space.';
+    tr(
+      'Celebrate birthdays, anniversaries and special moments in a beautiful private celebration space.',
+      'वाढदिवस, अ‍ॅनिव्हर्सरी आणि खास क्षण एका सुंदर खाजगी सेलिब्रेशन स्पेसमध्ये साजरे करा.'
+    );
   const logoSrc = siteSettings?.logoUrl
     ? resolveBackendAssetUrl(siteSettings.logoUrl)
     : '';
@@ -69,7 +74,9 @@ export function Footer() {
         </div>
 
         <div className="space-y-4">
-          <h3 className="font-display text-lg font-semibold text-white">Explore</h3>
+          <h3 className="font-display text-lg font-semibold text-white">
+            {tr('Explore', 'महत्त्वाची पाने')}
+          </h3>
           <ul className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm text-muted-text">
             {navLinks.map((link) => (
               <li key={link.to}>
@@ -77,7 +84,7 @@ export function Footer() {
                   to={link.to}
                   className="inline-flex min-h-[36px] items-center transition-colors hover:text-champagne"
                 >
-                  {link.label}
+                  {link.labelKey ? t(link.labelKey) : tr(link.label, link.mrLabel)}
                 </Link>
               </li>
             ))}
@@ -85,11 +92,14 @@ export function Footer() {
         </div>
 
         <div className="space-y-3.5 text-sm text-muted-text">
-          <h3 className="font-display text-lg font-semibold text-white">Contact Details</h3>
+          <h3 className="font-display text-lg font-semibold text-white">
+            {tr('Contact Details', 'संपर्क तपशील')}
+          </h3>
           <p className="flex items-start gap-2.5">
             <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-champagne" />
             <span>
-              {siteSettings?.businessAddress || 'Venue address not configured yet'}
+              {siteSettings?.businessAddress ||
+                tr('Venue address not configured yet', 'ठिकाणाचा पत्ता अद्याप सेट केलेला नाही')}
             </span>
           </p>
           {siteSettings?.googleMapsUrl && (
@@ -100,12 +110,14 @@ export function Footer() {
               className="inline-flex items-center gap-1.5 text-xs font-medium text-champagne hover:underline"
             >
               <ExternalLink className="h-3.5 w-3.5" />
-              Open in Google Maps
+              {tr('Open in Google Maps', 'Google Maps वर पहा')}
             </a>
           )}
           <p className="flex items-center gap-2.5">
             <Phone className="h-4 w-4 shrink-0 text-champagne" />
-            <span>{phoneDisplay || 'Contact number not configured yet'}</span>
+            <span>
+              {phoneDisplay || tr('Contact number not configured yet', 'संपर्क क्रमांक अद्याप सेट केलेला नाही')}
+            </span>
           </p>
           {siteSettings?.contactEmail && (
             <p className="flex items-center gap-2.5">
@@ -120,12 +132,16 @@ export function Footer() {
           )}
           <p className="flex items-center gap-2.5">
             <Clock className="h-4 w-4 shrink-0 text-champagne" />
-            <span>{operatingHours || 'Operating hours not configured yet'}</span>
+            <span>
+              {operatingHours || tr('Operating hours not configured yet', 'कामाची वेळ अद्याप सेट केलेली नाही')}
+            </span>
           </p>
         </div>
 
         <div className="space-y-4">
-          <h3 className="font-display text-lg font-semibold text-white">Follow Us</h3>
+          <h3 className="font-display text-lg font-semibold text-white">
+            {tr('Follow Us', 'फॉलो करा')}
+          </h3>
           <div className="flex flex-col gap-2.5 text-sm text-muted-text">
             {socialItems.map(({ key, label, url }) =>
               url ? (
@@ -145,7 +161,9 @@ export function Footer() {
                   className="inline-flex items-center gap-2.5 text-muted-text/75"
                 >
                   <Share2 className="h-4 w-4 text-champagne/60" />
-                  <span>{label} (Not configured)</span>
+                  <span>
+                    {label} ({tr('Not configured', 'सेट केलेले नाही')})
+                  </span>
                 </span>
               )
             )}
@@ -154,7 +172,7 @@ export function Footer() {
       </div>
 
       <div className="border-t border-charcoal-border px-4 pt-5 pb-20 text-center text-xs text-muted-text sm:pb-5">
-        © {CURRENT_YEAR} {businessName}. All rights reserved.
+        © {CURRENT_YEAR} {businessName}. {tr('All rights reserved.', 'सर्व हक्क राखीव.')}
       </div>
     </footer>
   );

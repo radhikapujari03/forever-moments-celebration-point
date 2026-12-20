@@ -1,10 +1,14 @@
 import { Moon, Sun } from 'lucide-react';
+import { useLanguage } from '../hooks/useLanguage';
 import { useTheme } from '../hooks/useTheme';
 
 export function ThemeToggle({ showLabel = false, className = '' }) {
   const { isLight, toggleTheme } = useTheme();
-  const label = isLight ? 'Dark Mode' : 'Light Mode';
-  const ariaLabel = isLight ? 'Switch to dark theme' : 'Switch to white light theme';
+  const { tr } = useLanguage();
+  const label = isLight ? tr('Dark Mode', 'डार्क मोड') : tr('Light Mode', 'व्हाईट मोड');
+  const ariaLabel = isLight
+    ? tr('Switch to dark theme', 'डार्क थीमवर बदला')
+    : tr('Switch to white light theme', 'व्हाईट थीमवर बदला');
 
   return (
     <button

@@ -1,9 +1,12 @@
 import { NavLink } from 'react-router-dom';
 import { LogOut, ShieldCheck, X } from 'lucide-react';
 import { ADMIN_NAV_ITEMS } from './adminNavItems';
+import { useLanguage } from '../../hooks/useLanguage';
 import { getInitials } from '../../utils/format';
 
 function SidebarContent({ user, onNavigate, onLogout, showCloseButton, onClose }) {
+  const { t, tr } = useLanguage();
+
   return (
     <>
       <div className="mb-5 flex items-center justify-between gap-3 border-b border-charcoal-border pb-4">
@@ -13,10 +16,10 @@ function SidebarContent({ user, onNavigate, onLogout, showCloseButton, onClose }
           </span>
           <div className="min-w-0">
             <p className="truncate font-display text-lg font-semibold text-white">
-              Forever Moments
+              {t('brandShort')}
             </p>
             <p className="text-[10px] uppercase tracking-[0.2em] text-champagne">
-              Admin Console
+              {t('adminNav.console')}
             </p>
           </div>
         </div>
@@ -24,7 +27,7 @@ function SidebarContent({ user, onNavigate, onLogout, showCloseButton, onClose }
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close admin menu"
+            aria-label={tr('Close admin menu', 'अ‍ॅडमिन मेनू बंद करा')}
             className="cursor-pointer rounded-lg border border-charcoal-border p-1.5 text-muted-text hover:text-white"
           >
             <X className="h-4 w-4" />
@@ -60,7 +63,7 @@ function SidebarContent({ user, onNavigate, onLogout, showCloseButton, onClose }
             }
           >
             <Icon className="h-4 w-4 shrink-0" />
-            <span className="truncate">{label}</span>
+            <span className="truncate">{t(`adminNav.${label}`)}</span>
           </NavLink>
         ))}
       </nav>
@@ -72,7 +75,7 @@ function SidebarContent({ user, onNavigate, onLogout, showCloseButton, onClose }
           className="flex min-h-[42px] w-full cursor-pointer items-center gap-2.5 rounded-xl px-3.5 text-sm font-medium text-muted-text transition-colors hover:bg-red-400/10 hover:text-red-300"
         >
           <LogOut className="h-4 w-4 shrink-0" />
-          Logout
+          {t('adminNav.logout')}
         </button>
       </div>
     </>

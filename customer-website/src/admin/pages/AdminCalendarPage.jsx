@@ -11,6 +11,7 @@ import { Alert } from '../../components/Alert';
 import { Button } from '../../components/Button';
 import { fieldClassName } from '../../components/FormField';
 import { StatusBadge } from '../../components/StatusBadge';
+import { useLanguage } from '../../hooks/useLanguage';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import {
   fetchAdminBookings,
@@ -27,21 +28,31 @@ import {
   toDateInputValue,
 } from '../../utils/format';
 
-const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const WEEKDAYS_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const WEEKDAYS_MR = ['रवि', 'सोम', 'मंगळ', 'बुध', 'गुरु', 'शुक्र', 'शनि'];
 
-function monthLabel(month) {
+function monthLabel(month, language = 'en') {
   const [year, monthNumber] = String(month).split('-').map(Number);
-  return new Date(Date.UTC(year, monthNumber - 1, 1)).toLocaleDateString('en-IN', {
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'UTC',
-  });
+  return new Date(Date.UTC(year, monthNumber - 1, 1)).toLocaleDateString(
+    language === 'mr' ? 'mr-IN' : 'en-IN',
+    {
+      month: 'long',
+      year: 'numeric',
+      timeZone: 'UTC',
+    }
+  );
 }
 
 export function AdminCalendarPage() {
+  const { language, tr } = useLanguage();
+  const weekdays = language === 'mr' ? WEEKDAYS_MR : WEEKDAYS_EN;
+
   usePageMeta({
-    title: 'Calendar & Schedule | Admin Console',
-    description: 'Monthly venue calendar, daily booking schedule, confirmed slots, pending enquiries, and slot availability.',
+    title: tr('Calendar & Schedule | Admin Console', 'कॅलेंडर व वेळापत्रक | अ‍ॅडमिन कन्सोल'),
+    description: tr(
+      'Monthly venue calendar, daily booking schedule, confirmed slots, pending enquiries, and slot availability.',
+      'मासिक कॅलेंडर, दैनिक वेळापत्रक, निश्चित स्लॉट्स आणि प्रलंबित चौकश्या पहा.'
+    ),
   });
 
   const [todayDate] = useState(() => new Date().toISOString().slice(0, 10));
@@ -199,24 +210,27 @@ export function AdminCalendarPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-champagne">
-            Schedule &amp; Slots
+            {tr('Schedule & Slots', 'वेळापत्रक आणि स्लॉट्स')}
           </p>
           <h1 className="mt-1 font-display text-3xl font-semibold text-white">
-            Venue Calendar
+            {tr('Venue Calendar', 'हॉल कॅलेंडर')}
           </h1>
           <p className="mt-1 text-sm text-muted-text">
-            Inspect monthly bookings, confirmed reservations, pending enquiries, and open slots.
+            {tr(
+              'Inspect monthly bookings, confirmed reservations, pending enquiries, and open slots.',
+              'मासिक बुकिंग्ज, निश्चित आरक्षण, प्रलंबित चौकश्या आणि रिकामे स्लॉट्स पहा.'
+            )}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
           <select
-            aria-label="Preview slot duration for package"
+            aria-label={tr('Preview slot duration for package', 'पॅकेज कालावधी निवडा')}
             value={packageId}
             onChange={(e) => setPackageId(e.target.value)}
             className={`${fieldClassName} sm:w-52`}
           >
-            <option value="">Default Slot Interval</option>
+            <option value="">{tr('Default Slot Interval', 'डीफॉल्ट स्लॉट अंतर')}</option>
             {packages.map((pkg) => (
               <option key={pkg._id} value={pkg._id}>
                 {pkg.name} ({pkg.durationMinutes}m)
@@ -233,7 +247,7 @@ export function AdminCalendarPage() {
             disabled={loading}
           >
             <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
-            Refresh
+            {tr('Refresh', 'रिफ्रेश करा')}
           </Button>
         </div>
       </div>
@@ -261,7 +275,7 @@ export function AdminCalendarPage() {
               <ChevronLeft className="h-4 w-4" />
             </button>
             <h2 className="font-display text-xl font-semibold text-white">
-              {monthLabel(month)}
+              {monthLabel(month, language)}
             </h2>
             <button
               type="button"
@@ -269,7 +283,7 @@ export function AdminCalendarPage() {
                 const next = new Date(Date.UTC(year, monthNumber, 1));
                 setMonth(next.toISOString().slice(0, 7));
               }}
-              aria-label="Next month"
+              aria-label={tr('Next month', 'पुढील महिना')}
               className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-charcoal-border text-white hover:border-champagne"
             >
               <ChevronRight className="h-4 w-4" />
@@ -277,7 +291,7 @@ export function AdminCalendarPage() {
           </div>
 
           <div className="mt-4 grid grid-cols-7 gap-1 text-center text-[10px] font-semibold uppercase tracking-wider text-muted-text">
-            {WEEKDAYS.map((w) => (
+            {weekdays.map((w) => (
               <span key={w}>{w}</span>
             ))}
           </div>
@@ -339,13 +353,13 @@ export function AdminCalendarPage() {
               <span className="rounded-full bg-emerald-400/20 px-1.5 text-[10px] font-bold text-emerald-300">
                 C
               </span>
-              Confirmed bookings
+              {tr('Confirmed bookings', 'निश्चित बुकिंग्ज')}
             </span>
             <span className="inline-flex items-center gap-1.5">
               <span className="rounded-full bg-champagne/20 px-1.5 text-[10px] font-bold text-champagne-light">
                 P
               </span>
-              Pending enquiries
+              {tr('Pending enquiries', 'प्रलंबित चौकश्या')}
             </span>
           </div>
         </section>
@@ -354,16 +368,16 @@ export function AdminCalendarPage() {
         <section className="space-y-4 rounded-3xl border border-charcoal-border bg-charcoal/80 p-5">
           <div>
             <p className="text-[10px] uppercase tracking-[0.18em] text-champagne">
-              Daily Booking Schedule
+              {tr('Daily Booking Schedule', 'दैनिक बुकिंग वेळापत्रक')}
             </p>
             <h2 className="mt-1 font-display text-2xl font-semibold text-white">
-              {formatDate(selectedDate)}
+              {formatDate(selectedDate, { language })}
             </h2>
             {dayAvailability && (
               <p className="mt-0.5 text-xs text-muted-text">
                 {dayAvailability.bookable
-                  ? `Open ${formatTimeLabel(dayAvailability.businessHours?.openTime)} – ${formatTimeLabel(dayAvailability.businessHours?.closeTime)}`
-                  : dayAvailability.message || 'Closed'}
+                  ? `${tr('Open', 'खुले')} ${formatTimeLabel(dayAvailability.businessHours?.openTime)} – ${formatTimeLabel(dayAvailability.businessHours?.closeTime)}`
+                  : dayAvailability.message || tr('Closed', 'बंद')}
               </p>
             )}
           </div>
@@ -372,11 +386,11 @@ export function AdminCalendarPage() {
           <div>
             <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-emerald-300">
               <CheckCircle2 className="h-3.5 w-3.5" />
-              Confirmed Bookings ({confirmedList.length})
+              {tr('Confirmed Bookings', 'निश्चित बुकिंग्ज')} ({confirmedList.length})
             </h3>
             {confirmedList.length === 0 ? (
               <p className="mt-2 rounded-xl border border-dashed border-charcoal-border bg-deep-black/30 p-3 text-xs text-muted-text">
-                No confirmed bookings on this date.
+                {tr('No confirmed bookings on this date.', 'या तारखेला कोणतेही निश्चित बुकिंग नाही.')}
               </p>
             ) : (
               <ul className="mt-2 space-y-2">
@@ -406,11 +420,11 @@ export function AdminCalendarPage() {
           <div>
             <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-champagne">
               <Clock3 className="h-3.5 w-3.5" />
-              Pending Enquiries ({pendingList.length})
+              {tr('Pending Enquiries', 'प्रलंबित चौकश्या')} ({pendingList.length})
             </h3>
             {pendingList.length === 0 ? (
               <p className="mt-2 rounded-xl border border-dashed border-charcoal-border bg-deep-black/30 p-3 text-xs text-muted-text">
-                No pending enquiries on this date.
+                {tr('No pending enquiries on this date.', 'या तारखेला कोणतीही प्रलंबित चौकशी नाही.')}
               </p>
             ) : (
               <ul className="mt-2 space-y-2">
@@ -436,7 +450,7 @@ export function AdminCalendarPage() {
                         onClick={() => handleQuickStatus(b, 'Confirmed')}
                         className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-emerald-400 px-3 py-1 text-[11px] font-semibold text-deep-black hover:bg-emerald-300 disabled:opacity-50"
                       >
-                        <CheckCircle2 className="h-3 w-3" /> Confirm
+                        <CheckCircle2 className="h-3 w-3" /> {tr('Confirm', 'निश्चित करा')}
                       </button>
                       <button
                         type="button"
@@ -444,7 +458,7 @@ export function AdminCalendarPage() {
                         onClick={() => handleQuickStatus(b, 'Rejected')}
                         className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-red-400/40 px-3 py-1 text-[11px] font-medium text-red-300 hover:bg-red-400/10 disabled:opacity-50"
                       >
-                        <XCircle className="h-3 w-3" /> Reject
+                        <XCircle className="h-3 w-3" /> {tr('Reject', 'नाकारा')}
                       </button>
                     </div>
                   </li>
@@ -456,11 +470,11 @@ export function AdminCalendarPage() {
           {/* Available & Occupied Time Slots */}
           <div>
             <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-text">
-              Available &amp; Occupied Time Slots
+              {tr('Available & Occupied Time Slots', 'उपलब्ध आणि आरक्षित वेळ स्लॉट्स')}
             </h3>
             {!dayAvailability?.bookable ? (
               <p className="mt-2 rounded-xl border border-charcoal-border bg-deep-black/40 p-3 text-xs text-muted-text">
-                {dayAvailability?.message || 'No bookable slots on this date.'}
+                {dayAvailability?.message || tr('No bookable slots on this date.', 'या तारखेला स्लॉट्स उपलब्ध नाहीत.')}
               </p>
             ) : (
               <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -475,7 +489,7 @@ export function AdminCalendarPage() {
                   >
                     <p className="font-semibold">{formatTimeLabel(slot.startTime)}</p>
                     <p className="text-[10px]">
-                      {slot.available ? 'Available' : slot.reason || 'Occupied'}
+                      {slot.available ? tr('Available', 'उपलब्ध') : slot.reason || tr('Occupied', 'आरक्षित')}
                     </p>
                   </div>
                 ))}

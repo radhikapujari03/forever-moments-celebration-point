@@ -9,6 +9,7 @@ import {
   Sparkles,
   Users,
 } from 'lucide-react';
+import { useLanguage } from '../../hooks/useLanguage';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import {
   fetchAvailabilityConfig,
@@ -24,10 +25,17 @@ import { BookingCalendar } from '../components/booking/BookingCalendar';
 const currentMonthKey = () => new Date().toISOString().slice(0, 7);
 
 export function CheckAvailabilityPage() {
+  const { language, tr } = useLanguage();
+
   usePageMeta({
-    title: 'Check Availability | Forever Moments Celebration Point',
-    description:
+    title: tr(
+      'Check Availability | Forever Moments Celebration Point',
+      'उपलब्धता तपासा | फॉरेव्हर मोमेंट्स सेलिब्रेशन पॉईंट'
+    ),
+    description: tr(
       'Inspect live celebration date and time slot availability across Standard, Premium, and Platinum packages.',
+      'स्टँडर्ड, प्रीमियम आणि प्लॅटिनम पॅकेजेससाठी थेट तारीख व वेळ स्लॉट उपलब्धता तपासा.'
+    ),
   });
 
   const navigate = useNavigate();
@@ -169,9 +177,12 @@ export function CheckAvailabilityPage() {
     <div className="py-14 sm:py-20">
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeading
-          eyebrow="Live Schedule"
-          title="Check Slot Availability"
-          subtitle="Select a package to inspect open celebration dates and real-time time slots before booking."
+          eyebrow={tr('Live Schedule', 'थेट वेळापत्रक')}
+          title={tr('Check Slot Availability', 'स्लॉट उपलब्धता तपासा')}
+          subtitle={tr(
+            'Select a package to inspect open celebration dates and real-time time slots before booking.',
+            'बुकिंगपूर्वी उपलब्ध तारखा आणि थेट वेळ स्लॉट्स पाहण्यासाठी पॅकेज निवडा.'
+          )}
         />
 
         {setupLoading ? (
@@ -184,12 +195,15 @@ export function CheckAvailabilityPage() {
             <Alert variant="error">{setupError}</Alert>
             <Button onClick={loadInitialSetup} variant="secondary" size="sm">
               <RefreshCw className="h-4 w-4" />
-              Retry
+              {tr('Retry', 'पुन्हा प्रयत्न करा')}
             </Button>
           </div>
         ) : packages.length === 0 ? (
           <div className="mx-auto mt-12 max-w-xl rounded-3xl border border-charcoal-border bg-charcoal/70 p-8 text-center text-sm text-muted-text">
-            No active celebration packages are available yet. Please check back later.
+            {tr(
+              'No active celebration packages are available yet. Please check back later.',
+              'सध्या कोणतेही सक्रिय सेलिब्रेशन पॅकेजेस उपलब्ध नाहीत. कृपया नंतर पुन्हा तपासा.'
+            )}
           </div>
         ) : (
           <div className="mt-12 space-y-8">
@@ -241,11 +255,11 @@ export function CheckAvailabilityPage() {
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <h2 className="font-display text-2xl font-semibold text-white">
-                      Select a Date
+                      {tr('Select a Date', 'तारीख निवडा')}
                     </h2>
                     {availabilityConfig.openTime && availabilityConfig.closeTime && (
                       <p className="mt-0.5 text-xs text-muted-text">
-                        Operating hours: {formatTimeLabel(availabilityConfig.openTime)} –{' '}
+                        {tr('Operating hours:', 'कामाची वेळ:')} {formatTimeLabel(availabilityConfig.openTime)} –{' '}
                         {formatTimeLabel(availabilityConfig.closeTime)}
                       </p>
                     )}
@@ -256,7 +270,7 @@ export function CheckAvailabilityPage() {
                     onClick={() => setRefreshCounter((c) => c + 1)}
                   >
                     <RefreshCw className="h-3.5 w-3.5" />
-                    Refresh
+                    {tr('Refresh', 'रिफ्रेश करा')}
                   </Button>
                 </div>
 
@@ -284,21 +298,24 @@ export function CheckAvailabilityPage() {
                 <div>
                   <div className="flex items-center justify-between gap-2">
                     <h2 className="font-display text-2xl font-semibold text-white">
-                      Available Slots
+                      {tr('Available Slots', 'उपलब्ध वेळ स्लॉट्स')}
                     </h2>
                     {selectedDate && (
                       <span className="inline-flex items-center gap-1.5 rounded-full border border-champagne/30 bg-deep-black px-3 py-1 text-xs text-champagne">
                         <CalendarDays className="h-3.5 w-3.5" />
-                        {formatDate(selectedDate)}
+                        {formatDate(selectedDate, { language })}
                       </span>
                     )}
                   </div>
 
                   {!selectedDate ? (
                     <div className="mt-6 rounded-2xl border border-dashed border-charcoal-border bg-deep-black/50 p-6 text-center text-sm text-muted-text">
-                      Choose a highlighted date on the calendar to view open and occupied time slots for{' '}
+                      {tr(
+                        'Choose a highlighted date on the calendar to view open and occupied time slots for',
+                        'पुढील पॅकेजसाठी उपलब्ध आणि आरक्षित वेळ स्लॉट्स पाहण्यासाठी कॅलेंडरवरील तारीख निवडा:'
+                      )}{' '}
                       <strong className="text-white">
-                        {selectedDisplay?.name || 'your selected package'}
+                        {selectedDisplay?.name || tr('your selected package', 'निवडलेले पॅकेज')}
                       </strong>
                       .
                     </div>
@@ -313,21 +330,24 @@ export function CheckAvailabilityPage() {
                     </div>
                   ) : dayData?.isClosed || dayData?.isHoliday ? (
                     <Alert variant="info" className="mt-6">
-                      {dayData.closedReason || 'The venue is closed on this date.'}
+                      {dayData.closedReason || tr('The venue is closed on this date.', 'या तारखेला हॉल बंद आहे.')}
                     </Alert>
                   ) : (dayData?.slots || []).length === 0 ? (
                     <Alert variant="info" className="mt-6">
-                      No slots are available for this date. Please try another day.
+                      {tr(
+                        'No slots are available for this date. Please try another day.',
+                        'या तारखेसाठी कोणतेही स्लॉट उपलब्ध नाहीत. कृपया दुसरी तारीख निवडा.'
+                      )}
                     </Alert>
                   ) : (
                     <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                       {dayData.slots.map((slot) => {
                         const chosen = selectedSlot?.startTime === slot.startTime;
                         const statusLabel = slot.available
-                          ? 'Available'
+                          ? tr('Available', 'उपलब्ध')
                           : slot.reason === 'hold' || slot.status === 'hold'
-                            ? 'Temporary hold'
-                            : 'Booked';
+                            ? tr('Temporary hold', 'तात्पुरते राखीव')
+                            : tr('Booked', 'बुक झालेले');
                         return (
                           <button
                             key={slot.startTime}
@@ -369,8 +389,14 @@ export function CheckAvailabilityPage() {
                 <div className="mt-6 space-y-3 border-t border-charcoal-border pt-5">
                   <p className="text-xs leading-relaxed text-muted-text">
                     {availabilityConfig.pendingHoldMinutes > 0
-                      ? `Pending booking enquiries hold slots for ${availabilityConfig.pendingHoldMinutes} minutes while our team reviews them.`
-                      : 'Confirmed bookings block slots permanently.'}
+                      ? tr(
+                          `Pending booking enquiries hold slots for ${availabilityConfig.pendingHoldMinutes} minutes while our team reviews them.`,
+                          `प्रलंबित बुकिंग चौकशांसाठी स्लॉट ${availabilityConfig.pendingHoldMinutes} मिनिटांपर्यंत तात्पुरते राखीव ठेवले जातात.`
+                        )
+                      : tr(
+                          'Confirmed bookings block slots permanently.',
+                          'निश्चित झालेले बुकिंग्ज स्लॉट कायमस्वरूपी आरक्षित करतात.'
+                        )}
                   </p>
                   <Button
                     variant="primary"
@@ -380,7 +406,7 @@ export function CheckAvailabilityPage() {
                     onClick={handleReserveSelected}
                   >
                     <Sparkles className="h-4 w-4" />
-                    Book Selected Slot
+                    {tr('Book Selected Slot', 'निवडलेला स्लॉट बुक करा')}
                     <ArrowRight className="h-4 w-4" />
                   </Button>
                 </div>

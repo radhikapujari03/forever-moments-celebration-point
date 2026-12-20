@@ -6,22 +6,25 @@ import { useAppContext } from '../../hooks/useAppContext';
 import { useScrolled } from '../../hooks/useScrolled';
 import { resolveBackendAssetUrl } from '../../services/publicService';
 import { Button } from '../../components/Button';
+import { LanguageToggle } from '../../components/LanguageToggle';
 import { ThemeToggle } from '../../components/ThemeToggle';
+import { useLanguage } from '../../hooks/useLanguage';
 
 const NAV_ITEMS = [
-  { label: 'Home', to: '/' },
-  { label: 'About Us', to: '/about' },
-  { label: 'Packages', to: '/packages' },
-  { label: 'Gallery', to: '/gallery' },
-  { label: 'Facilities', to: '/facilities' },
-  { label: 'Check Availability', to: '/availability' },
-  { label: 'Contact', to: '/contact' },
+  { labelKey: 'nav.home', to: '/' },
+  { labelKey: 'nav.about', to: '/about' },
+  { labelKey: 'nav.packages', to: '/packages' },
+  { labelKey: 'nav.gallery', to: '/gallery' },
+  { labelKey: 'nav.facilities', to: '/facilities' },
+  { labelKey: 'nav.availability', to: '/availability' },
+  { labelKey: 'nav.contact', to: '/contact' },
 ];
 
 export function Navbar({ onBookNow }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const isScrolled = useScrolled(16);
   const { siteSettings } = useAppContext();
+  const { t, tr } = useLanguage();
 
   const navItems =
     siteSettings?.showGallery === false
@@ -29,9 +32,9 @@ export function Navbar({ onBookNow }) {
       : NAV_ITEMS;
 
   const brandTitle =
-    siteSettings?.businessName || 'Forever Moments Celebration Point';
+    siteSettings?.businessName || t('brandName');
   const shortBrand = brandTitle.includes('Forever Moments')
-    ? 'Forever Moments'
+    ? t('brandShort')
     : brandTitle;
   const logoSrc = siteSettings?.logoUrl
     ? resolveBackendAssetUrl(siteSettings.logoUrl)
@@ -76,7 +79,7 @@ export function Navbar({ onBookNow }) {
               {shortBrand}
             </span>
             <span className="mt-1 hidden text-[10px] font-medium uppercase tracking-[0.22em] text-champagne sm:block">
-              Celebration Point
+              {t('brandSub')}
             </span>
           </div>
         </Link>
@@ -98,15 +101,16 @@ export function Navbar({ onBookNow }) {
                 }`
               }
             >
-              {item.label}
+              {t(item.labelKey)}
             </NavLink>
           ))}
         </nav>
 
-        <div className="hidden items-center gap-3 lg:flex">
+        <div className="hidden items-center gap-2.5 lg:flex">
+          <LanguageToggle />
           <ThemeToggle />
           <Button onClick={() => onBookNow?.()} size="sm" variant="primary">
-            Book Now
+            {t('nav.bookNow')}
           </Button>
         </div>
 
@@ -116,7 +120,7 @@ export function Navbar({ onBookNow }) {
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-expanded={mobileOpen}
-            aria-label="Toggle navigation menu"
+            aria-label={tr('Toggle navigation menu', 'मेनू उघडा किंवा बंद करा')}
             className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-charcoal-border text-white transition-colors hover:border-champagne/60 hover:text-champagne"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -151,10 +155,16 @@ export function Navbar({ onBookNow }) {
                     }`
                   }
                 >
-                  {item.label}
+                  {t(item.labelKey)}
                 </NavLink>
               ))}
-              <div className="mt-2 pt-2">
+              <div className="mt-2 flex items-center justify-between gap-3 border-t border-charcoal-border pt-3">
+                <span className="text-xs text-muted-text">
+                  {tr('Language', 'भाषा')}
+                </span>
+                <LanguageToggle />
+              </div>
+              <div className="mt-2 pt-1">
                 <Button
                   onClick={() => {
                     setMobileOpen(false);
@@ -164,7 +174,7 @@ export function Navbar({ onBookNow }) {
                   size="md"
                   className="w-full"
                 >
-                  Book Now
+                  {t('nav.bookNow')}
                 </Button>
               </div>
             </nav>

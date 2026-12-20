@@ -2,19 +2,24 @@ import { motion } from 'framer-motion';
 import { ArrowDown, Sparkles } from 'lucide-react';
 import { MEDIA } from '../../../assets/media';
 import { useAppContext } from '../../../hooks/useAppContext';
+import { useLanguage } from '../../../hooks/useLanguage';
 import { resolveBackendAssetUrl } from '../../../services/publicService';
 import { Button } from '../../../components/Button';
 
 export function HeroSection({ onBookNow }) {
   const { siteSettings } = useAppContext();
+  const { tr, t } = useLanguage();
   const heroSrc = siteSettings?.heroImageUrl
     ? resolveBackendAssetUrl(siteSettings.heroImageUrl)
     : MEDIA.heroCelebration;
   const businessName =
-    siteSettings?.businessName || 'Forever Moments Celebration Point';
+    siteSettings?.businessName || t('brandName');
   const heroSubtitle =
     siteSettings?.businessDescription ||
-    'Celebrate birthdays, anniversaries and special moments in a beautiful private celebration space.';
+    tr(
+      'Celebrate birthdays, anniversaries and special moments in a beautiful private celebration space.',
+      'वाढदिवस, अ‍ॅनिव्हर्सरी आणि खास क्षण एका सुंदर खाजगी सेलिब्रेशन स्पेसमध्ये साजरे करा.'
+    );
 
   const scrollToPackages = () => {
     const target = document.querySelector('#packages');
@@ -76,7 +81,7 @@ export function HeroSection({ onBookNow }) {
           transition={{ duration: 0.7, delay: 0.1, ease: 'easeOut' }}
           className="mt-6 font-display text-[34px] font-semibold leading-[1.12] tracking-tight text-white sm:text-5xl md:text-6xl lg:text-7xl"
         >
-          Make Every Moment Unforgettable.
+          {tr('Make Every Moment Unforgettable.', 'प्रत्येक क्षण अविस्मरणीय बनवा.')}
         </motion.h1>
 
         <motion.p
@@ -95,10 +100,10 @@ export function HeroSection({ onBookNow }) {
           className="mt-10 flex flex-wrap items-center justify-center gap-4"
         >
           <Button onClick={scrollToPackages} variant="primary" size="lg">
-            Explore Packages
+            {tr('Explore Packages', 'पॅकेजेस पहा')}
           </Button>
           <Button onClick={() => onBookNow?.()} variant="outline" size="lg">
-            Book Your Celebration
+            {tr('Book Your Celebration', 'सेलिब्रेशन बुक करा')}
           </Button>
         </motion.div>
 
@@ -108,11 +113,11 @@ export function HeroSection({ onBookNow }) {
           transition={{ duration: 0.8, delay: 0.55 }}
           className="mt-14 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-xs uppercase tracking-[0.18em] text-muted-text"
         >
-          <span>Private AC Celebration Hall</span>
+          <span>{tr('Private AC Celebration Hall', 'खाजगी एसी सेलिब्रेशन हॉल')}</span>
           <span className="hidden h-1 w-1 rounded-full bg-champagne sm:inline-block" />
-          <span>Custom Birthday &amp; Anniversary Decor</span>
+          <span>{tr('Custom Birthday & Anniversary Decor', 'वाढदिवस आणि अ‍ॅनिव्हर्सरी खास सजावट')}</span>
           <span className="hidden h-1 w-1 rounded-full bg-champagne sm:inline-block" />
-          <span>Live Slot Availability</span>
+          <span>{tr('Live Slot Availability', 'लाईव्ह स्लॉट उपलब्धता')}</span>
         </motion.div>
 
         <button

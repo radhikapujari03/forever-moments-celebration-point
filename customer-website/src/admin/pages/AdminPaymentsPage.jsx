@@ -12,6 +12,7 @@ import { Alert } from '../../components/Alert';
 import { Button } from '../../components/Button';
 import { fieldClassName } from '../../components/FormField';
 import { StatusBadge } from '../../components/StatusBadge';
+import { useLanguage } from '../../hooks/useLanguage';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import {
   fetchAdminBookings,
@@ -24,9 +25,14 @@ const PAYMENT_FILTERS = ['All', 'Paid', 'Pending', 'Unpaid', 'Refunded'];
 const PAYMENT_STATUS_VALUES = ['Unpaid', 'Pending', 'Paid', 'Refunded'];
 
 export function AdminPaymentsPage() {
+  const { language, t, tr } = useLanguage();
+
   usePageMeta({
-    title: 'Payments & Revenue | Admin Console',
-    description: 'Track paid bookings, pending balances, refunds, and update payment statuses.',
+    title: tr('Payments & Revenue | Admin Console', 'पेमेंट्स आणि उत्पन्न | अ‍ॅडमिन कन्सोल'),
+    description: tr(
+      'Track paid bookings, pending balances, refunds, and update payment statuses.',
+      'भरलेले पेमेंट्स, थकीत रक्कम आणि परतावा व्यवस्थापित करा.'
+    ),
   });
 
   const [bookings, setBookings] = useState([]);
@@ -111,18 +117,21 @@ export function AdminPaymentsPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-champagne">
-            Financial Ledger
+            {tr('Financial Ledger', 'आर्थिक नोंदवही')}
           </p>
           <h1 className="mt-1 font-display text-3xl font-semibold text-white">
-            Payments Management
+            {tr('Payments Management', 'पेमेंट व्यवस्थापन')}
           </h1>
           <p className="mt-1 text-sm text-muted-text">
-            Monitor collected payments, outstanding balances, and mark bookings as Paid, Pending, or Refunded. Revenue analytics strictly count Paid bookings.
+            {tr(
+              'Monitor collected payments, outstanding balances, and mark bookings as Paid, Pending, or Refunded. Revenue analytics strictly count Paid bookings.',
+              'जमा झालेली रक्कम, थकीत रक्कम पहा आणि पेमेंट स्थिती अपडेट करा.'
+            )}
           </p>
         </div>
         <Button onClick={loadPayments} variant="secondary" size="sm" disabled={loading}>
           <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
-          Refresh
+          {tr('Refresh', 'रिफ्रेश करा')}
         </Button>
       </div>
 
@@ -133,7 +142,7 @@ export function AdminPaymentsPage() {
         <div className="rounded-2xl border border-champagne/40 bg-champagne/10 p-4">
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-champagne">
-              6-Month Paid Revenue
+              {tr('6-Month Paid Revenue', '६ महिन्यांचे भरलेले उत्पन्न')}
             </span>
             <Wallet className="h-4 w-4 text-champagne" />
           </div>
@@ -147,7 +156,7 @@ export function AdminPaymentsPage() {
         <div className="rounded-2xl border border-charcoal-border bg-deep-black/70 p-4">
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-text">
-              Paid in View
+              {tr('Paid in View', 'दिसणारे भरलेले')}
             </span>
             <CheckCircle2 className="h-4 w-4 text-emerald-300" />
           </div>
@@ -155,14 +164,14 @@ export function AdminPaymentsPage() {
             {formatCurrency(metrics.paidAmount)}
           </p>
           <p className="mt-0.5 text-[11px] text-muted-text">
-            {metrics.paidCount} paid booking{metrics.paidCount === 1 ? '' : 's'}
+            {metrics.paidCount} {tr('paid booking(s)', 'भरलेली बुकिंग्ज')}
           </p>
         </div>
 
         <div className="rounded-2xl border border-charcoal-border bg-deep-black/70 p-4">
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-text">
-              Pending / Unpaid Active
+              {tr('Pending / Unpaid Active', 'प्रलंबित / थकीत')}
             </span>
             <Clock3 className="h-4 w-4 text-champagne-light" />
           </div>
@@ -174,7 +183,7 @@ export function AdminPaymentsPage() {
         <div className="rounded-2xl border border-charcoal-border bg-deep-black/70 p-4">
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-text">
-              Refunded
+              {tr('Refunded', 'परतावा')}
             </span>
             <RotateCcw className="h-4 w-4 text-blush" />
           </div>
@@ -197,7 +206,7 @@ export function AdminPaymentsPage() {
                   : 'border-charcoal-border text-muted-text hover:text-white'
               }`}
             >
-              {item}
+              {item === 'All' ? t('common.all') : t(`status.${item}`)}
             </button>
           ))}
         </div>
@@ -208,7 +217,7 @@ export function AdminPaymentsPage() {
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search booking ID, customer, phone…"
+            placeholder={tr('Search booking ID, customer, phone…', 'बुकिंग क्र., ग्राहक किंवा फोन शोधा…')}
             className={`${fieldClassName} pl-10`}
           />
         </div>
@@ -223,20 +232,20 @@ export function AdminPaymentsPage() {
       ) : bookings.length === 0 ? (
         <div className="rounded-3xl border border-dashed border-charcoal-border bg-deep-black/40 p-10 text-center text-sm text-muted-text">
           <CreditCard className="mx-auto mb-2 h-8 w-8 text-champagne/60" />
-          No payment records match your filter.
+          {tr('No payment records match your filter.', 'या फिल्टरनुसार कोणतेही पेमेंट आढळले नाही.')}
         </div>
       ) : (
         <div className="overflow-x-auto rounded-3xl border border-charcoal-border bg-deep-black/70">
           <table className="w-full min-w-[780px] text-left text-xs">
             <thead>
               <tr className="border-b border-charcoal-border text-[10px] uppercase tracking-[0.14em] text-muted-text">
-                <th className="px-4 py-3.5">Booking ID</th>
-                <th className="px-4 py-3.5">Customer</th>
-                <th className="px-4 py-3.5">Package &amp; Date</th>
-                <th className="px-4 py-3.5">Amount</th>
-                <th className="px-4 py-3.5">Booking Status</th>
-                <th className="px-4 py-3.5">Payment Status</th>
-                <th className="px-4 py-3.5 text-right">Update Payment</th>
+                <th className="px-4 py-3.5">{tr('Booking ID', 'बुकिंग क्र.')}</th>
+                <th className="px-4 py-3.5">{tr('Customer', 'ग्राहक')}</th>
+                <th className="px-4 py-3.5">{tr('Package & Date', 'पॅकेज व तारीख')}</th>
+                <th className="px-4 py-3.5">{tr('Amount', 'रक्कम')}</th>
+                <th className="px-4 py-3.5">{tr('Booking Status', 'बुकिंग स्थिती')}</th>
+                <th className="px-4 py-3.5">{tr('Payment Status', 'पेमेंट स्थिती')}</th>
+                <th className="px-4 py-3.5 text-right">{tr('Update Payment', 'पेमेंट बदला')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-charcoal-border/60">
@@ -252,7 +261,7 @@ export function AdminPaymentsPage() {
                   <td className="px-4 py-3.5 text-white/90">
                     <p>{booking.selectedPackageName}</p>
                     <p className="text-muted-text">
-                      {formatDate(booking.bookingDate)} · {formatTimeLabel(booking.startTime)}
+                      {formatDate(booking.bookingDate, { language })} · {formatTimeLabel(booking.startTime)}
                     </p>
                   </td>
                   <td className="px-4 py-3.5 font-semibold text-champagne">
@@ -274,7 +283,7 @@ export function AdminPaymentsPage() {
                     >
                       {PAYMENT_STATUS_VALUES.map((status) => (
                         <option key={status} value={status}>
-                          {status}
+                          {t(`status.${status}`)}
                         </option>
                       ))}
                     </select>

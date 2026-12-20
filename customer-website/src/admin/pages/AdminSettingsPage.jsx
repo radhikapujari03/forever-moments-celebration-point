@@ -13,6 +13,7 @@ import {
 import { Alert } from '../../components/Alert';
 import { Button } from '../../components/Button';
 import { FormField, fieldClassName } from '../../components/FormField';
+import { useLanguage } from '../../hooks/useLanguage';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import {
   deleteMediaImage,
@@ -25,13 +26,6 @@ import {
 } from '../../services/adminService';
 import { toDateInputValue } from '../../utils/format';
 import { readImageFileAsDataUrl } from '../../utils/mediaValidation';
-
-const TABS = [
-  { id: 'business', label: 'Business Information', icon: Building2 },
-  { id: 'booking', label: 'Booking Settings', icon: CalendarCog },
-  { id: 'website', label: 'Website Settings', icon: Globe },
-  { id: 'packages', label: 'Package Settings', icon: Package },
-];
 
 const WEEKDAY_NAMES = [
   { value: 0, label: 'Sunday' },
@@ -89,11 +83,22 @@ function normalizePackageDraft(pkg) {
 }
 
 export function AdminSettingsPage() {
+  const { tr } = useLanguage();
+
   usePageMeta({
-    title: 'Business Settings | Admin Console',
-    description:
+    title: tr('Business Settings | Admin Console', 'व्यवसाय सेटिंग्ज | अ‍ॅडमिन कन्सोल'),
+    description: tr(
       'Manage business information, booking schedule rules, website branding, and package settings in MongoDB.',
+      'व्यवसाय माहिती, बुकिंग वेळापत्रक नियम, वेबसाइट ब्रँडिंग आणि पॅकेज सेटिंग्ज व्यवस्थापित करा.'
+    ),
   });
+
+  const localizedTabs = [
+    { id: 'business', label: tr('Business Information', 'व्यवसाय माहिती'), icon: Building2 },
+    { id: 'booking', label: tr('Booking Settings', 'बुकिंग सेटिंग्ज'), icon: CalendarCog },
+    { id: 'website', label: tr('Website Settings', 'वेबसाइट सेटिंग्ज'), icon: Globe },
+    { id: 'packages', label: tr('Package Settings', 'पॅकेज सेटिंग्ज'), icon: Package },
+  ];
 
   const [tab, setTab] = useState('business');
   const [settings, setSettings] = useState(null);
@@ -367,24 +372,27 @@ export function AdminSettingsPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-champagne">
-            Configuration
+            {tr('Configuration', 'कॉन्फिगरेशन')}
           </p>
           <h1 className="mt-1 font-display text-3xl font-semibold text-white">
-            Business Settings
+            {tr('Business Settings', 'व्यवसाय सेटिंग्ज')}
           </h1>
           <p className="mt-1 text-sm text-muted-text">
-            Manage business information, booking schedule rules, website branding, and package settings in MongoDB.
+            {tr(
+              'Manage business information, booking schedule rules, website branding, and package settings in MongoDB.',
+              'व्यवसाय माहिती, बुकिंग वेळापत्रक, वेबसाइट ब्रँडिंग आणि पॅकेज सेटिंग्ज डेटाबेसमध्ये अद्ययावत करा.'
+            )}
           </p>
         </div>
         <Button onClick={load} variant="secondary" size="sm" disabled={loading}>
           <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
-          Refresh
+          {tr('Refresh', 'रिफ्रेश करा')}
         </Button>
       </div>
 
       {/* Category Tabs */}
       <div className="flex flex-wrap gap-2 border-b border-charcoal-border pb-4">
-        {TABS.map(({ id, label, icon: Icon }) => (
+        {localizedTabs.map(({ id, label, icon: Icon }) => (
           <button
             key={id}
             type="button"

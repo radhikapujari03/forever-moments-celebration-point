@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Camera, CloudFog, RefreshCw, Sparkles } from 'lucide-react';
+import { useLanguage } from '../../hooks/useLanguage';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import { fetchAddOns, fetchPackages } from '../../services/publicService';
 import { formatCurrency } from '../../utils/format';
@@ -12,28 +13,41 @@ const ADDON_ICONS = {
   'photography-videography': Camera,
 };
 
-function mapApiAddOn(addOn) {
+function mapApiAddOn(addOn, tr) {
   return {
     id: addOn.key || addOn._id,
     name: addOn.name,
     price: addOn.price,
     priceLabel:
       addOn.pricingType === 'quote'
-        ? 'Extra charges'
+        ? tr('Extra charges', 'अतिरिक्त शुल्क')
         : formatCurrency(addOn.price),
     note:
       addOn.description ||
       (addOn.includedPackageNames?.length
-        ? `Included in ${addOn.includedPackageNames.join(', ')}.`
-        : 'Optional enhancement available upon booking.'),
+        ? tr(
+            `Included in ${addOn.includedPackageNames.join(', ')}.`,
+            `${addOn.includedPackageNames.join(', ')} मध्ये समाविष्ट.`
+          )
+        : tr(
+            'Optional enhancement available upon booking.',
+            'बुकिंगदरम्यान निवडण्यासाठी पर्यायी सेवा.'
+          )),
   };
 }
 
 export function PackagesPage() {
+  const { tr } = useLanguage();
+
   usePageMeta({
-    title: 'Celebration Packages | Forever Moments Celebration Point',
-    description:
+    title: tr(
+      'Celebration Packages | Forever Moments Celebration Point',
+      'सेलिब्रेशन पॅकेजेस | फॉरेव्हर मोमेंट्स सेलिब्रेशन पॉईंट'
+    ),
+    description: tr(
       'Explore live Standard, Premium, and Platinum celebration packages, inclusions, and optional add-ons from Forever Moments Celebration Point.',
+      'स्टँडर्ड, प्रीमियम आणि प्लॅटिनम सेलिब्रेशन पॅकेजेस व अतिरिक्त सेवा पहा.'
+    ),
   });
 
   const navigate = useNavigate();
@@ -53,16 +67,19 @@ export function PackagesPage() {
       const pkgItems = pkgResponse?.data?.items || [];
       setPackages(pkgItems.map(mapApiPackage));
       const addOnItems = addOnResponse?.data?.items || [];
-      setAddOns(addOnItems.map(mapApiAddOn));
+      setAddOns(addOnItems.map((item) => mapApiAddOn(item, tr)));
     } catch (requestError) {
       setError(
         requestError?.message ||
-          'Unable to load packages from the server right now.'
+          tr(
+            'Unable to load packages from the server right now.',
+            'सध्या सर्व्हरवरून पॅकेजेस लोड होऊ शकली नाहीत.'
+          )
       );
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [tr]);
 
   useEffect(() => {
     queueMicrotask(() => {
@@ -82,9 +99,12 @@ export function PackagesPage() {
     <div className="py-14 sm:py-20">
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeading
-          eyebrow="Forever Moments Celebration Point"
-          title="Celebration Packages"
-          subtitle="Live pricing and inclusions fetched from our celebration catalog. Choose your package and proceed directly to slot selection."
+          eyebrow={tr('Forever Moments Celebration Point', 'फॉरेव्हर मोमेंट्स सेलिब्रेशन पॉईंट')}
+          title={tr('Celebration Packages', 'सेलिब्रेशन पॅकेजेस')}
+          subtitle={tr(
+            'Live pricing and inclusions fetched from our celebration catalog. Choose your package and proceed directly to slot selection.',
+            'आमच्या कॅटलॉगवरून थेट दर आणि सुविधा पहा. पॅकेज निवडा आणि वेळ स्लॉट बुक करा.'
+          )}
         />
 
         {loading ? (
@@ -101,12 +121,15 @@ export function PackagesPage() {
             <Alert variant="error">{error}</Alert>
             <Button onClick={loadPackages} variant="secondary" size="sm">
               <RefreshCw className="h-4 w-4" />
-              Retry Loading Packages
+              {tr('Retry Loading Packages', 'पॅकेजेस पुन्हा लोड करा')}
             </Button>
           </div>
         ) : packages.length === 0 ? (
           <div className="mx-auto mt-12 max-w-xl rounded-3xl border border-charcoal-border bg-charcoal/70 p-8 text-center text-sm text-muted-text">
-            No active celebration packages are available right now. Please contact our team for custom arrangements.
+            {tr(
+              'No active celebration packages are available right now. Please contact our team for custom arrangements.',
+              'सध्या कोणतेही सक्रिय पॅकेजेस उपलब्ध नाहीत. विशेष व्यवस्थेसाठी आमच्याशी संपर्क साधा.'
+            )}
           </div>
         ) : (
           <div className="mt-14 grid items-stretch gap-7 md:grid-cols-2 lg:grid-cols-3 lg:gap-8">
@@ -136,9 +159,12 @@ export function PackagesPage() {
       {addOns.length > 0 && (
         <section className="mx-auto mt-20 max-w-5xl px-4 sm:px-6 lg:px-8">
           <SectionHeading
-            eyebrow="Enhance Your Entry & Memories"
-            title="Additional Services"
-            subtitle="Customize your celebration further with optional enhancements selected during booking."
+            eyebrow={tr('Enhance Your Entry & Memories', 'तुमचा सोहळा अधिक खास करा')}
+            title={tr('Additional Services', 'अतिरिक्त सेवा')}
+            subtitle={tr(
+              'Customize your celebration further with optional enhancements selected during booking.',
+              'बुकिंगदरम्यान अतिरिक्त सेवा निवडून तुमचे सेलिब्रेशन अधिक आकर्षक बनवा.'
+            )}
           />
 
           <div className="mt-10 grid gap-6 sm:grid-cols-2">
@@ -172,7 +198,7 @@ export function PackagesPage() {
                       variant="outline"
                       size="sm"
                     >
-                      Book With Add-on
+                      {tr('Book With Add-on', 'अ‍ॅड-ऑनसह बुक करा')}
                     </Button>
                   </div>
                 </div>

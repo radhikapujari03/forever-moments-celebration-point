@@ -12,6 +12,7 @@ import {
   Tag,
   Wind,
 } from 'lucide-react';
+import { useLanguage } from '../../hooks/useLanguage';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import { fetchFacilities } from '../../services/publicService';
 import { formatCurrency } from '../../utils/format';
@@ -30,10 +31,17 @@ const ICON_MAP = {
 };
 
 export function FacilitiesPage({ onBookNow }) {
+  const { tr } = useLanguage();
+
   usePageMeta({
-    title: 'Venue Facilities | Forever Moments Celebration Point',
-    description:
+    title: tr(
+      'Venue Facilities | Forever Moments Celebration Point',
+      'हॉल सुविधा | फॉरेव्हर मोमेंट्स सेलिब्रेशन पॉईंट'
+    ),
+    description: tr(
       'Explore our air-conditioned hall, private venue space, floor balloon decoration, mini theatre, selfie mirror, ambient lights, music system, LED tags, and optional add-ons.',
+      'एसी हॉल, खाजगी जागा, बलून सजावट, मिनी थिएटर, सेल्फी मिरर आणि एलईडी टॅग्स पहा.'
+    ),
   });
 
   const [facilities, setFacilities] = useState([]);
@@ -68,25 +76,31 @@ export function FacilitiesPage({ onBookNow }) {
     <div className="py-14 sm:py-20">
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeading
-          eyebrow="Venue Amenities"
-          title="Our Celebration Facilities"
-          subtitle="Explore the private comfort, decorative styling, and entertainment features available at Forever Moments Celebration Point."
+          eyebrow={tr('Venue Amenities', 'हॉलमधील सोयीसुविधा')}
+          title={tr('Our Celebration Facilities', 'आमच्या सेलिब्रेशन सुविधा')}
+          subtitle={tr(
+            'Explore the private comfort, decorative styling, and entertainment features available at Forever Moments Celebration Point.',
+            'फॉरेव्हर मोमेंट्स सेलिब्रेशन पॉईंटमधील खाजगी आराम, सजावट आणि मनोरंजन सुविधा पहा.'
+          )}
         />
 
         <div className="mx-auto mt-8 flex max-w-3xl items-start gap-3 rounded-2xl border border-champagne/30 bg-charcoal/80 px-5 py-4 text-xs leading-relaxed text-muted-text sm:text-sm">
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-champagne" />
           <span>
-            Facility availability depends on your selected celebration package.
+            {tr(
+              'Facility availability depends on your selected celebration package.',
+              'सुविधांची उपलब्धता तुम्ही निवडलेल्या पॅकेजवर अवलंबून असते.'
+            )}
             {addOns.length > 0 && (
               <>
                 {' '}
-                Optional enhancements:{' '}
+                {tr('Optional enhancements:', 'पर्यायी सेवा:')}{' '}
                 {addOns.map((item, idx) => (
                   <span key={item._id || item.key}>
                     {idx > 0 ? ', ' : ''}
                     <strong className="font-medium text-white">{item.name}</strong> (
                     {item.pricingType === 'quote'
-                      ? 'extra charges'
+                      ? tr('extra charges', 'अतिरिक्त शुल्क')
                       : formatCurrency(item.price)}
                     )
                   </span>
@@ -94,7 +108,9 @@ export function FacilitiesPage({ onBookNow }) {
                 .
               </>
             )}{' '}
-            Review our <strong className="font-medium text-champagne">Packages</strong> page for exact inclusions.
+            {tr('Review our', 'अधिक माहितीसाठी')}{' '}
+            <strong className="font-medium text-champagne">{tr('Packages', 'पॅकेजेस')}</strong>{' '}
+            {tr('page for exact inclusions.', 'पान पहा.')}
           </span>
         </div>
 
@@ -112,7 +128,7 @@ export function FacilitiesPage({ onBookNow }) {
             <Alert variant="error">{error}</Alert>
             <Button onClick={loadFacilities} variant="secondary" size="sm">
               <RefreshCw className="h-4 w-4" />
-              Retry Loading Facilities
+              {tr('Retry Loading Facilities', 'सुविधा पुन्हा लोड करा')}
             </Button>
           </div>
         ) : (
@@ -139,21 +155,24 @@ export function FacilitiesPage({ onBookNow }) {
         <div className="flex flex-col items-center justify-between gap-6 rounded-3xl border border-champagne/35 bg-charcoal/80 p-8 text-center sm:flex-row sm:text-left">
           <div>
             <h3 className="font-display text-2xl font-semibold text-white">
-              Compare Package Inclusions &amp; Pricing
+              {tr('Compare Package Inclusions & Pricing', 'पॅकेजमधील सुविधा आणि दर तुलना करा')}
             </h3>
             <p className="mt-1 text-sm text-muted-text">
-              View exact inclusions for each package tier or check live date availability.
+              {tr(
+                'View exact inclusions for each package tier or check live date availability.',
+                'प्रत्येक पॅकेजमधील सुविधा पहा किंवा थेट तारीख उपलब्धता तपासा.'
+              )}
             </p>
           </div>
           <div className="flex flex-wrap justify-center gap-3">
             <Button to="/packages" variant="secondary">
-              View Packages
+              {tr('View Packages', 'पॅकेजेस पहा')}
             </Button>
             <Button to="/availability" variant="outline">
-              Check Availability
+              {tr('Check Availability', 'उपलब्धता तपासा')}
             </Button>
             <Button onClick={() => onBookNow?.()} variant="primary">
-              Book Now
+              {tr('Book Now', 'आत्ता बुक करा')}
             </Button>
           </div>
         </div>

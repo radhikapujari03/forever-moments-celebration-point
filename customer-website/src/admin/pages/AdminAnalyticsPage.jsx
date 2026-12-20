@@ -19,6 +19,7 @@ import {
 import { RefreshCw } from 'lucide-react';
 import { Alert } from '../../components/Alert';
 import { Button } from '../../components/Button';
+import { useLanguage } from '../../hooks/useLanguage';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import { useTheme } from '../../hooks/useTheme';
 import { fetchAdminAnalytics } from '../../services/adminService';
@@ -68,9 +69,14 @@ function ChartCard({ title, subtitle, children, empty, emptyText }) {
 }
 
 export function AdminAnalyticsPage() {
+  const { tr } = useLanguage();
+
   usePageMeta({
-    title: 'Revenue & Analytics | Admin Console',
-    description: 'Real-time Recharts visualizations powered by MongoDB bookings, paid revenue, and customer growth.',
+    title: tr('Revenue & Analytics | Admin Console', 'उत्पन्न आणि विश्लेषण | अ‍ॅडमिन कन्सोल'),
+    description: tr(
+      'Real-time Recharts visualizations powered by MongoDB bookings, paid revenue, and customer growth.',
+      'डेटाबेस बुकिंग्ज, भरलेले उत्पन्न आणि ग्राहक वाढीचे रिअल-टाइम तक्ते.'
+    ),
   });
 
   const { isLight } = useTheme();
@@ -124,13 +130,16 @@ export function AdminAnalyticsPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-champagne">
-            Live MongoDB Analytics
+            {tr('Live MongoDB Analytics', 'थेट डेटाबेस विश्लेषण')}
           </p>
           <h1 className="mt-1 font-display text-3xl font-semibold text-white">
-            Revenue &amp; Growth Analytics
+            {tr('Revenue & Growth Analytics', 'उत्पन्न आणि वाढ विश्लेषण')}
           </h1>
           <p className="mt-1 text-sm text-muted-text">
-            Revenue strictly counts genuinely Paid bookings only — never Pending or unpaid Confirmed reservations.
+            {tr(
+              'Revenue strictly counts genuinely Paid bookings only — never Pending or unpaid Confirmed reservations.',
+              'उत्पन्न केवळ पूर्ण पेमेंट (Paid) झालेल्या बुकिंग्जमधून मोजले जाते.'
+            )}
           </p>
         </div>
 
@@ -147,13 +156,13 @@ export function AdminAnalyticsPage() {
                     : 'text-muted-text hover:text-white'
                 }`}
               >
-                {opt.label}
+                {tr(`Last ${opt.value} months`, `मागील ${opt.value} महिने`)}
               </button>
             ))}
           </div>
           <Button onClick={load} variant="secondary" size="sm" disabled={loading}>
             <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
-            Refresh
+            {tr('Refresh', 'रिफ्रेश करा')}
           </Button>
         </div>
       </div>
@@ -163,7 +172,7 @@ export function AdminAnalyticsPage() {
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <div className="rounded-2xl border border-champagne/40 bg-champagne/10 p-4">
           <p className="text-[10px] uppercase tracking-[0.16em] text-muted-text">
-            Total Paid Revenue
+            {tr('Total Paid Revenue', 'एकूण भरलेले उत्पन्न')}
           </p>
           <p className="mt-2 font-display text-2xl font-semibold text-champagne">
             {loading ? '—' : formatCurrency(summary.totalPaidRevenue ?? 0)}
@@ -171,7 +180,7 @@ export function AdminAnalyticsPage() {
         </div>
         <div className="rounded-2xl border border-charcoal-border bg-charcoal/80 p-4">
           <p className="text-[10px] uppercase tracking-[0.16em] text-muted-text">
-            Paid Bookings
+            {tr('Paid Bookings', 'पेमेंट झालेली बुकिंग्ज')}
           </p>
           <p className="mt-2 font-display text-2xl font-semibold text-white">
             {loading ? '—' : summary.paidBookings ?? 0}
@@ -179,7 +188,7 @@ export function AdminAnalyticsPage() {
         </div>
         <div className="rounded-2xl border border-charcoal-border bg-charcoal/80 p-4">
           <p className="text-[10px] uppercase tracking-[0.16em] text-muted-text">
-            All-Time Bookings
+            {tr('All-Time Bookings', 'एकूण बुकिंग्ज')}
           </p>
           <p className="mt-2 font-display text-2xl font-semibold text-white">
             {loading ? '—' : summary.totalBookings ?? 0}
@@ -187,7 +196,7 @@ export function AdminAnalyticsPage() {
         </div>
         <div className="rounded-2xl border border-charcoal-border bg-charcoal/80 p-4">
           <p className="text-[10px] uppercase tracking-[0.16em] text-muted-text">
-            Total Customers
+            {tr('Total Customers', 'एकूण ग्राहक')}
           </p>
           <p className="mt-2 font-display text-2xl font-semibold text-white">
             {loading ? '—' : summary.totalCustomers ?? 0}
@@ -205,8 +214,11 @@ export function AdminAnalyticsPage() {
         <div className="grid gap-6 lg:grid-cols-2">
           {/* 1. Monthly Bookings */}
           <ChartCard
-            title="Monthly Bookings"
-            subtitle="Total booking requests vs confirmed/completed bookings"
+            title={tr('Monthly Bookings', 'मासिक बुकिंग्ज')}
+            subtitle={tr(
+              'Total booking requests vs confirmed/completed bookings',
+              'एकूण विनंत्या विरुद्ध निश्चित / पूर्ण बुकिंग्ज'
+            )}
             empty={!hasBookingsInTimeline}
           >
             <ResponsiveContainer width="100%" height="100%">
@@ -234,10 +246,16 @@ export function AdminAnalyticsPage() {
 
           {/* 2. Monthly Paid Revenue */}
           <ChartCard
-            title="Monthly Paid Revenue (₹)"
-            subtitle="Calculated strictly from bookings with Payment Status = Paid"
+            title={tr('Monthly Paid Revenue (₹)', 'मासिक भरलेले उत्पन्न (₹)')}
+            subtitle={tr(
+              'Calculated strictly from bookings with Payment Status = Paid',
+              'केवळ पूर्ण पेमेंट झालेल्या बुकिंग्जवरून मोजलेले'
+            )}
             empty={!hasPaidInTimeline}
-            emptyText="No paid bookings recorded in this period yet."
+            emptyText={tr(
+              'No paid bookings recorded in this period yet.',
+              'या कालावधीत अद्याप पेमेंट नोंदवलेले नाही.'
+            )}
           >
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={timeline}>
@@ -268,8 +286,11 @@ export function AdminAnalyticsPage() {
 
           {/* 3. Package Popularity */}
           <ChartCard
-            title="Package Popularity"
-            subtitle="Total bookings & paid revenue by celebration package"
+            title={tr('Package Popularity', 'पॅकेज लोकप्रियता')}
+            subtitle={tr(
+              'Total bookings & paid revenue by celebration package',
+              'प्रत्येक पॅकेजनुसार एकूण बुकिंग्ज आणि उत्पन्न'
+            )}
             empty={packagePopularity.length === 0}
           >
             <ResponsiveContainer width="100%" height="100%">
@@ -297,8 +318,11 @@ export function AdminAnalyticsPage() {
 
           {/* 4. Booking Status Distribution */}
           <ChartCard
-            title="Booking Status Distribution"
-            subtitle="Breakdown across Pending, Confirmed, Completed, Cancelled, and Rejected"
+            title={tr('Booking Status Distribution', 'बुकिंग स्थिती वर्गीकरण')}
+            subtitle={tr(
+              'Breakdown across Pending, Confirmed, Completed, Cancelled, and Rejected',
+              'प्रलंबित, निश्चित, पूर्ण, रद्द आणि नाकारलेल्या बुकिंग्जची संख्या'
+            )}
             empty={statusDistribution.length === 0}
           >
             <ResponsiveContainer width="100%" height="100%">
@@ -329,8 +353,11 @@ export function AdminAnalyticsPage() {
           {/* 5. Customer Growth */}
           <div className="lg:col-span-2">
             <ChartCard
-              title="Customer Growth"
-              subtitle="New registrations per month and cumulative customer base"
+              title={tr('Customer Growth', 'ग्राहक वाढ')}
+              subtitle={tr(
+                'New registrations per month and cumulative customer base',
+                'दर महिन्याचे नवीन ग्राहक आणि एकूण ग्राहक संख्या'
+              )}
               empty={!hasCustomersInTimeline}
             >
               <ResponsiveContainer width="100%" height="100%">
