@@ -1,6 +1,7 @@
 import { LogOut, Menu, ShieldCheck } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
 import { ADMIN_NAV_ITEMS } from './adminNavItems';
+import { ThemeToggle } from '../../components/ThemeToggle';
 import { getInitials } from '../../utils/format';
 
 export function AdminTopbar({ user, onOpenDrawer, onLogout }) {
@@ -10,7 +11,7 @@ export function AdminTopbar({ user, onOpenDrawer, onLogout }) {
     ADMIN_NAV_ITEMS[0];
 
   return (
-    <header className="sticky top-0 z-30 border-b border-charcoal-border bg-[#101014]/95 px-4 py-3 backdrop-blur-md sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-30 border-b border-charcoal-border bg-deep-black/95 px-4 py-3 backdrop-blur-md sm:px-6 lg:px-8">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
           <button
@@ -32,7 +33,9 @@ export function AdminTopbar({ user, onOpenDrawer, onLogout }) {
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5 sm:gap-3">
+          <ThemeToggle />
+
           <div className="hidden items-center gap-2 rounded-full border border-champagne/30 bg-champagne/10 px-3 py-1.5 text-xs font-medium text-champagne-light sm:inline-flex">
             <ShieldCheck className="h-3.5 w-3.5 text-champagne" />
             <span>Authenticated Admin</span>

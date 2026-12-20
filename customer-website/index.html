@@ -30,6 +30,16 @@
       content="Private celebration and surprise event venue for birthdays, anniversaries, couple surprises, and group celebrations."
     />
     <title>Forever Moments Celebration Point | Private Celebration &amp; Surprise Venue</title>
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('fm_theme');
+          var theme = saved === 'light' || saved === 'dark' ? saved : 'dark';
+          document.documentElement.dataset.theme = theme;
+          document.documentElement.style.colorScheme = theme;
+        } catch (e) {}
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -57,7 +67,7 @@
       }
     </script>
   </head>
-  <body class="bg-[#101014] text-white antialiased">
+  <body class="bg-deep-black text-pure-white antialiased transition-colors duration-200">
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

@@ -28,7 +28,7 @@ export function AdminLayout() {
   };
 
   return (
-    <div className="flex min-h-screen bg-[#191820] text-white">
+    <div className="flex min-h-screen bg-charcoal text-white transition-colors duration-200">
       <AdminSidebar
         user={user}
         drawerOpen={drawerOpen}

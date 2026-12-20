@@ -144,7 +144,7 @@ export function AdminPaymentsPage() {
           </p>
         </div>
 
-        <div className="rounded-2xl border border-charcoal-border bg-[#101014]/70 p-4">
+        <div className="rounded-2xl border border-charcoal-border bg-deep-black/70 p-4">
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-text">
               Paid in View
@@ -159,7 +159,7 @@ export function AdminPaymentsPage() {
           </p>
         </div>
 
-        <div className="rounded-2xl border border-charcoal-border bg-[#101014]/70 p-4">
+        <div className="rounded-2xl border border-charcoal-border bg-deep-black/70 p-4">
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-text">
               Pending / Unpaid Active
@@ -171,7 +171,7 @@ export function AdminPaymentsPage() {
           </p>
         </div>
 
-        <div className="rounded-2xl border border-charcoal-border bg-[#101014]/70 p-4">
+        <div className="rounded-2xl border border-charcoal-border bg-deep-black/70 p-4">
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-text">
               Refunded
@@ -184,7 +184,7 @@ export function AdminPaymentsPage() {
         </div>
       </section>
 
-      <section className="flex flex-col gap-3 rounded-2xl border border-charcoal-border bg-[#101014]/70 p-4 sm:flex-row sm:items-center sm:justify-between">
+      <section className="flex flex-col gap-3 rounded-2xl border border-charcoal-border bg-deep-black/70 p-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap gap-1.5">
           {PAYMENT_FILTERS.map((item) => (
             <button
@@ -217,16 +217,16 @@ export function AdminPaymentsPage() {
       {loading ? (
         <div className="space-y-2.5">
           {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="h-16 animate-pulse rounded-2xl bg-[#101014]/60" />
+            <div key={i} className="h-16 animate-pulse rounded-2xl bg-deep-black/60" />
           ))}
         </div>
       ) : bookings.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-charcoal-border bg-[#101014]/40 p-10 text-center text-sm text-muted-text">
+        <div className="rounded-3xl border border-dashed border-charcoal-border bg-deep-black/40 p-10 text-center text-sm text-muted-text">
           <CreditCard className="mx-auto mb-2 h-8 w-8 text-champagne/60" />
           No payment records match your filter.
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-3xl border border-charcoal-border bg-[#101014]/70">
+        <div className="overflow-x-auto rounded-3xl border border-charcoal-border bg-deep-black/70">
           <table className="w-full min-w-[780px] text-left text-xs">
             <thead>
               <tr className="border-b border-charcoal-border text-[10px] uppercase tracking-[0.14em] text-muted-text">
@@ -270,7 +270,7 @@ export function AdminPaymentsPage() {
                       disabled={busyId === booking._id}
                       value={booking.paymentStatus}
                       onChange={(e) => handlePaymentChange(booking._id, e.target.value)}
-                      className="rounded-lg border border-charcoal-border bg-[#101014] px-2.5 py-1.5 text-xs text-white focus:border-champagne focus:outline-none"
+                      className="rounded-lg border border-charcoal-border bg-deep-black px-2.5 py-1.5 text-xs text-white focus:border-champagne focus:outline-none"
                     >
                       {PAYMENT_STATUS_VALUES.map((status) => (
                         <option key={status} value={status}>

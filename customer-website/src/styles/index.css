@@ -14,6 +14,42 @@
   --color-muted-text: #b7b3c2;
 }
 
+/* Light (White) theme palette overrides */
+html[data-theme="light"] {
+  --color-deep-black: #ffffff;
+  --color-charcoal: #f7f5f0;
+  --color-charcoal-border: #e5dfd3;
+  --color-champagne: #9c7120;
+  --color-champagne-light: #7c5812;
+  --color-blush: #9d4e6b;
+  --color-pure-white: #14131a;
+  --color-white: #14131a;
+  --color-muted-text: #5a5666;
+  --color-emerald-200: #047857;
+  --color-emerald-300: #059669;
+  --color-red-100: #991b1b;
+  --color-red-200: #b91c1c;
+  --color-red-300: #dc2626;
+  --color-amber-200: #b45309;
+  --color-amber-300: #d97706;
+  --color-sky-200: #0369a1;
+  --color-sky-300: #0284c7;
+}
+
+/* Preserve dark scrim & bright typography over full-bleed photos even in light mode */
+.theme-photo-overlay {
+  --color-deep-black: #101014;
+  --color-charcoal: #191820;
+  --color-charcoal-border: #2b2936;
+  --color-champagne: #d6b46a;
+  --color-champagne-light: #e5ca8b;
+  --color-blush: #f5dde4;
+  --color-white: #ffffff;
+  --color-pure-white: #ffffff;
+  --color-muted-text: #e2dfeb;
+  --color-red-200: #fecaca;
+}
+
 @layer base {
   html {
     font-family: var(--font-sans);
@@ -21,10 +57,13 @@
     color: var(--color-pure-white);
     scroll-behavior: smooth;
     overflow-x: clip;
+    transition: background-color 200ms ease, color 200ms ease;
   }
 
   body {
     overflow-x: clip;
+    background-color: var(--color-deep-black);
+    color: var(--color-pure-white);
   }
 
   h1,

@@ -20,6 +20,7 @@ import { RefreshCw } from 'lucide-react';
 import { Alert } from '../../components/Alert';
 import { Button } from '../../components/Button';
 import { usePageMeta } from '../../hooks/usePageMeta';
+import { useTheme } from '../../hooks/useTheme';
 import { fetchAdminAnalytics } from '../../services/adminService';
 import { formatCurrency } from '../../utils/format';
 
@@ -29,21 +30,24 @@ const RANGE_OPTIONS = [
   { label: 'Last 12 months', value: 12 },
 ];
 
-const STATUS_COLORS = {
-  Pending: '#d6b46a',
-  Confirmed: '#34d399',
-  Completed: '#38bdf8',
-  Cancelled: '#f4c7c3',
-  Rejected: '#f87171',
-};
-
-const TOOLTIP_STYLE = {
-  backgroundColor: '#17171a',
-  border: '1px solid #2e2e36',
-  borderRadius: '12px',
-  fontSize: '12px',
-  color: '#fff',
-};
+function buildChartTheme(isLight) {
+  return {
+    gridStroke: isLight ? '#e5dfd3' : '#2b2b33',
+    axisStroke: isLight ? '#5a5666' : '#9ca3af',
+    gold: isLight ? '#9c7120' : '#d6b46a',
+    green: isLight ? '#059669' : '#34d399',
+    blue: isLight ? '#0284c7' : '#38bdf8',
+    blush: isLight ? '#9d4e6b' : '#f4c7c3',
+    red: isLight ? '#dc2626' : '#f87171',
+    tooltipStyle: {
+      backgroundColor: isLight ? '#ffffff' : '#17171a',
+      border: isLight ? '1px solid #e5dfd3' : '1px solid #2e2e36',
+      borderRadius: '12px',
+      fontSize: '12px',
+      color: isLight ? '#14131a' : '#fff',
+    },
+  };
+}
 
 function ChartCard({ title, subtitle, children, empty, emptyText }) {
   return (
@@ -68,6 +72,16 @@ export function AdminAnalyticsPage() {
     title: 'Revenue & Analytics | Admin Console',
     description: 'Real-time Recharts visualizations powered by MongoDB bookings, paid revenue, and customer growth.',
   });
+
+  const { isLight } = useTheme();
+  const chart = buildChartTheme(isLight);
+  const statusColors = {
+    Pending: chart.gold,
+    Confirmed: chart.green,
+    Completed: chart.blue,
+    Cancelled: chart.blush,
+    Rejected: chart.red,
+  };
 
   const [months, setMonths] = useState(6);
   const [analytics, setAnalytics] = useState(null);
@@ -197,21 +211,21 @@ export function AdminAnalyticsPage() {
           >
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={timeline}>
-                <CartesianGrid stroke="#2b2b33" strokeDasharray="3 3" />
-                <XAxis dataKey="label" stroke="#9ca3af" fontSize={11} />
-                <YAxis allowDecimals={false} stroke="#9ca3af" fontSize={11} />
-                <Tooltip contentStyle={TOOLTIP_STYLE} />
+                <CartesianGrid stroke={chart.gridStroke} strokeDasharray="3 3" />
+                <XAxis dataKey="label" stroke={chart.axisStroke} fontSize={11} />
+                <YAxis allowDecimals={false} stroke={chart.axisStroke} fontSize={11} />
+                <Tooltip contentStyle={chart.tooltipStyle} />
                 <Legend wrapperStyle={{ fontSize: '12px' }} />
                 <Bar
                   dataKey="totalBookings"
                   name="Total Bookings"
-                  fill="#d6b46a"
+                  fill={chart.gold}
                   radius={[6, 6, 0, 0]}
                 />
                 <Bar
                   dataKey="confirmedBookings"
                   name="Confirmed / Completed"
-                  fill="#34d399"
+                  fill={chart.green}
                   radius={[6, 6, 0, 0]}
                 />
               </BarChart>
@@ -229,22 +243,22 @@ export function AdminAnalyticsPage() {
               <AreaChart data={timeline}>
                 <defs>
                   <linearGradient id="paidRevGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#d6b46a" stopOpacity={0.5} />
-                    <stop offset="95%" stopColor="#d6b46a" stopOpacity={0.02} />
+                    <stop offset="5%" stopColor={chart.gold} stopOpacity={0.5} />
+                    <stop offset="95%" stopColor={chart.gold} stopOpacity={0.02} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid stroke="#2b2b33" strokeDasharray="3 3" />
-                <XAxis dataKey="label" stroke="#9ca3af" fontSize={11} />
-                <YAxis stroke="#9ca3af" fontSize={11} />
+                <CartesianGrid stroke={chart.gridStroke} strokeDasharray="3 3" />
+                <XAxis dataKey="label" stroke={chart.axisStroke} fontSize={11} />
+                <YAxis stroke={chart.axisStroke} fontSize={11} />
                 <Tooltip
-                  contentStyle={TOOLTIP_STYLE}
+                  contentStyle={chart.tooltipStyle}
                   formatter={(value) => [formatCurrency(value), 'Paid Revenue']}
                 />
                 <Area
                   type="monotone"
                   dataKey="paidRevenue"
                   name="Paid Revenue"
-                  stroke="#d6b46a"
+                  stroke={chart.gold}
                   strokeWidth={2}
                   fill="url(#paidRevGrad)"
                 />
@@ -260,21 +274,21 @@ export function AdminAnalyticsPage() {
           >
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={packagePopularity}>
-                <CartesianGrid stroke="#2b2b33" strokeDasharray="3 3" />
-                <XAxis dataKey="packageName" stroke="#9ca3af" fontSize={11} />
-                <YAxis allowDecimals={false} stroke="#9ca3af" fontSize={11} />
-                <Tooltip contentStyle={TOOLTIP_STYLE} />
+                <CartesianGrid stroke={chart.gridStroke} strokeDasharray="3 3" />
+                <XAxis dataKey="packageName" stroke={chart.axisStroke} fontSize={11} />
+                <YAxis allowDecimals={false} stroke={chart.axisStroke} fontSize={11} />
+                <Tooltip contentStyle={chart.tooltipStyle} />
                 <Legend wrapperStyle={{ fontSize: '12px' }} />
                 <Bar
                   dataKey="bookings"
                   name="Bookings"
-                  fill="#d6b46a"
+                  fill={chart.gold}
                   radius={[6, 6, 0, 0]}
                 />
                 <Bar
                   dataKey="confirmedBookings"
                   name="Confirmed"
-                  fill="#38bdf8"
+                  fill={chart.blue}
                   radius={[6, 6, 0, 0]}
                 />
               </BarChart>
@@ -302,11 +316,11 @@ export function AdminAnalyticsPage() {
                   {statusDistribution.map((entry) => (
                     <Cell
                       key={entry.status}
-                      fill={STATUS_COLORS[entry.status] || '#9ca3af'}
+                      fill={statusColors[entry.status] || chart.axisStroke}
                     />
                   ))}
                 </Pie>
-                <Tooltip contentStyle={TOOLTIP_STYLE} />
+                <Tooltip contentStyle={chart.tooltipStyle} />
                 <Legend wrapperStyle={{ fontSize: '12px' }} />
               </PieChart>
             </ResponsiveContainer>
@@ -321,16 +335,16 @@ export function AdminAnalyticsPage() {
             >
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={timeline}>
-                  <CartesianGrid stroke="#2b2b33" strokeDasharray="3 3" />
-                  <XAxis dataKey="label" stroke="#9ca3af" fontSize={11} />
-                  <YAxis allowDecimals={false} stroke="#9ca3af" fontSize={11} />
-                  <Tooltip contentStyle={TOOLTIP_STYLE} />
+                  <CartesianGrid stroke={chart.gridStroke} strokeDasharray="3 3" />
+                  <XAxis dataKey="label" stroke={chart.axisStroke} fontSize={11} />
+                  <YAxis allowDecimals={false} stroke={chart.axisStroke} fontSize={11} />
+                  <Tooltip contentStyle={chart.tooltipStyle} />
                   <Legend wrapperStyle={{ fontSize: '12px' }} />
                   <Line
                     type="monotone"
                     dataKey="cumulativeCustomers"
                     name="Total Customers"
-                    stroke="#d6b46a"
+                    stroke={chart.gold}
                     strokeWidth={2.5}
                     dot={{ r: 3 }}
                   />
@@ -338,7 +352,7 @@ export function AdminAnalyticsPage() {
                     type="monotone"
                     dataKey="newCustomers"
                     name="New Customers"
-                    stroke="#f4c7c3"
+                    stroke={chart.blush}
                     strokeWidth={2}
                     dot={{ r: 3 }}
                   />

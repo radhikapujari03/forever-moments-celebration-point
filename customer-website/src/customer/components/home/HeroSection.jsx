@@ -26,7 +26,7 @@ export function HeroSection({ onBookNow }) {
   return (
     <section
       id="home"
-      className="relative flex min-h-[88vh] items-center overflow-hidden border-b border-charcoal-border"
+      className="theme-photo-overlay relative flex min-h-[88vh] items-center overflow-hidden border-b border-charcoal-border"
     >
       <img
         src={heroSrc}

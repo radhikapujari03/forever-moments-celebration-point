@@ -22,7 +22,7 @@ export function FacilityCard({
       } ${className}`}
     >
       {imageSrc && (
-        <div className="relative aspect-[16/10] w-full overflow-hidden bg-deep-black">
+        <div className="theme-photo-overlay relative aspect-[16/10] w-full overflow-hidden bg-deep-black">
           <img
             src={imageSrc}
             alt={imageAlt || title}

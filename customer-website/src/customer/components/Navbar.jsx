@@ -6,6 +6,7 @@ import { useAppContext } from '../../hooks/useAppContext';
 import { useScrolled } from '../../hooks/useScrolled';
 import { resolveBackendAssetUrl } from '../../services/publicService';
 import { Button } from '../../components/Button';
+import { ThemeToggle } from '../../components/ThemeToggle';
 
 const NAV_ITEMS = [
   { label: 'Home', to: '/' },
@@ -49,8 +50,8 @@ export function Navbar({ onBookNow }) {
     <header
       className={`sticky top-0 z-50 transition-all duration-300 ${
         isScrolled
-          ? 'border-b border-charcoal-border bg-deep-black/95 shadow-lg shadow-black/40 backdrop-blur-md'
-          : 'bg-deep-black/80 backdrop-blur-sm'
+          ? 'border-b border-charcoal-border bg-deep-black/95 shadow-lg shadow-black/15 backdrop-blur-md'
+          : 'bg-deep-black/85 backdrop-blur-sm'
       }`}
     >
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6 lg:px-8">
@@ -103,20 +104,24 @@ export function Navbar({ onBookNow }) {
         </nav>
 
         <div className="hidden items-center gap-3 lg:flex">
+          <ThemeToggle />
           <Button onClick={() => onBookNow?.()} size="sm" variant="primary">
             Book Now
           </Button>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setMobileOpen((prev) => !prev)}
-          aria-expanded={mobileOpen}
-          aria-label="Toggle navigation menu"
-          className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-charcoal-border text-white transition-colors hover:border-champagne/60 hover:text-champagne lg:hidden"
-        >
-          {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </button>
+        <div className="flex items-center gap-2 lg:hidden">
+          <ThemeToggle />
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-expanded={mobileOpen}
+            aria-label="Toggle navigation menu"
+            className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-charcoal-border text-white transition-colors hover:border-champagne/60 hover:text-champagne"
+          >
+            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
       </div>
 
       <AnimatePresence>

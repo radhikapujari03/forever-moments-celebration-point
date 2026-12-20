@@ -33,7 +33,7 @@ export function GalleryCard({
         onClick ? 'cursor-pointer' : ''
       } ${className}`}
     >
-      <div className="relative aspect-[4/3] w-full overflow-hidden bg-deep-black">
+      <div className="theme-photo-overlay relative aspect-[4/3] w-full overflow-hidden bg-deep-black">
         {src ? (
           <img
             src={src}

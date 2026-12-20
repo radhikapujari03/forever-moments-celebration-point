@@ -1,4 +1,5 @@
 import { CalendarCheck2, LockKeyhole, ShieldCheck, Sparkles, TrendingUp } from 'lucide-react';
+import { ThemeToggle } from '../../components/ThemeToggle';
 
 const HIGHLIGHTS = [
   {
@@ -20,7 +21,10 @@ const HIGHLIGHTS = [
 
 export function AuthLayout({ eyebrow, title, subtitle, children, footer }) {
   return (
-    <div className="relative flex min-h-screen items-center overflow-hidden bg-[#101014] py-10 sm:py-16">
+    <div className="relative flex min-h-screen items-center overflow-hidden bg-deep-black py-10 transition-colors duration-200 sm:py-16">
+      <div className="absolute top-4 right-4 z-20 sm:top-6 sm:right-6">
+        <ThemeToggle showLabel />
+      </div>
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -left-24 top-10 h-72 w-72 rounded-full bg-champagne/10 blur-3xl"
@@ -31,7 +35,7 @@ export function AuthLayout({ eyebrow, title, subtitle, children, footer }) {
       />
 
       <div className="relative mx-auto grid w-full max-w-6xl gap-8 px-4 sm:px-6 lg:grid-cols-[1.02fr_0.98fr] lg:items-stretch lg:px-8">
-        <aside className="hidden flex-col justify-between overflow-hidden rounded-3xl border border-champagne/20 bg-gradient-to-br from-[#191820] via-[#191820] to-[#101014] p-9 shadow-2xl shadow-black/40 lg:flex">
+        <aside className="hidden flex-col justify-between overflow-hidden rounded-3xl border border-champagne/25 bg-gradient-to-br from-charcoal via-charcoal to-deep-black p-9 shadow-2xl shadow-black/15 lg:flex">
           <div>
             <span className="inline-flex items-center gap-2 rounded-full border border-champagne/35 bg-champagne/10 px-3.5 py-1 text-[11px] font-medium uppercase tracking-[0.2em] text-champagne-light">
               <Sparkles className="h-3.5 w-3.5" />
@@ -62,7 +66,7 @@ export function AuthLayout({ eyebrow, title, subtitle, children, footer }) {
             </ul>
           </div>
 
-          <div className="mt-10 rounded-2xl border border-charcoal-border bg-[#101014]/70 p-4 text-xs text-muted-text">
+          <div className="mt-10 rounded-2xl border border-charcoal-border bg-deep-black/70 p-4 text-xs text-muted-text">
             <span className="inline-flex items-center gap-2 font-medium text-champagne-light">
               <ShieldCheck className="h-4 w-4 text-champagne" />
               Role-Protected Admin Portal
@@ -73,7 +77,7 @@ export function AuthLayout({ eyebrow, title, subtitle, children, footer }) {
           </div>
         </aside>
 
-        <section className="flex flex-col justify-center rounded-3xl border border-charcoal-border bg-[#191820]/90 p-6 shadow-2xl shadow-black/40 sm:p-9">
+        <section className="flex flex-col justify-center rounded-3xl border border-charcoal-border bg-charcoal/90 p-6 shadow-2xl shadow-black/15 sm:p-9">
           <div className="mb-7">
             <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-champagne">
               {eyebrow}

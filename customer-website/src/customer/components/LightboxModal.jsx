@@ -33,7 +33,7 @@ export function LightboxModal({ items, activeIndex, onClose, onNavigate }) {
           aria-modal="true"
           aria-label={activeItem.title}
           onClick={onClose}
-          className="fixed inset-0 z-50 flex flex-col justify-between bg-deep-black/95 p-4 backdrop-blur-md sm:p-6"
+          className="theme-photo-overlay fixed inset-0 z-50 flex flex-col justify-between bg-deep-black/95 p-4 backdrop-blur-md sm:p-6"
         >
           {/* Top Bar */}
           <div

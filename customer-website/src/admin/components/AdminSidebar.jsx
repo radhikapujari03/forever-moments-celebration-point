@@ -82,7 +82,7 @@ function SidebarContent({ user, onNavigate, onLogout, showCloseButton, onClose }
 export function AdminSidebar({ user, drawerOpen, onCloseDrawer, onLogout }) {
   return (
     <>
-      <aside className="hidden w-64 shrink-0 flex-col border-r border-charcoal-border bg-[#101014] p-4 lg:sticky lg:top-0 lg:flex lg:h-screen">
+      <aside className="hidden w-64 shrink-0 flex-col border-r border-charcoal-border bg-deep-black p-4 lg:sticky lg:top-0 lg:flex lg:h-screen">
         <SidebarContent user={user} onLogout={onLogout} />
       </aside>
 
@@ -92,7 +92,7 @@ export function AdminSidebar({ user, drawerOpen, onCloseDrawer, onLogout }) {
             className="fixed inset-0 bg-black/75 backdrop-blur-sm"
             onClick={onCloseDrawer}
           />
-          <aside className="relative z-10 flex w-72 max-w-[85vw] flex-col border-r border-charcoal-border bg-[#101014] p-4">
+          <aside className="relative z-10 flex w-72 max-w-[85vw] flex-col border-r border-charcoal-border bg-deep-black p-4">
             <SidebarContent
               user={user}
               onNavigate={onCloseDrawer}

@@ -447,7 +447,7 @@ export function AdminGalleryPage() {
                   <button
                     type="button"
                     onClick={handleClearPreview}
-                    className="absolute top-2 right-2 cursor-pointer rounded-full bg-black/80 px-2.5 py-1 text-[11px] text-red-200 hover:bg-red-500/80"
+                    className="absolute top-2 right-2 cursor-pointer rounded-full bg-black/80 px-2.5 py-1 text-[11px] text-[#fecaca] hover:bg-red-500/80"
                   >
                     Remove
                   </button>

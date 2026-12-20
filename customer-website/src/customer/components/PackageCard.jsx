@@ -28,7 +28,7 @@ const THEME_STYLES = {
     Icon: Sparkles,
   },
   gold: {
-    card: 'border-champagne/55 bg-[#161419] shadow-2xl shadow-champagne/10 hover:border-champagne',
+    card: 'border-champagne/55 bg-charcoal shadow-2xl shadow-champagne/10 hover:border-champagne',
     badge: 'border-champagne/60 bg-champagne text-deep-black',
     accentText: 'text-champagne',
     priceText: 'text-champagne-light',
