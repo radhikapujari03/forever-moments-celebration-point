@@ -176,8 +176,22 @@ export function Footer() {
         </div>
       </div>
 
-      <div className="border-t border-charcoal-border px-4 pt-5 pb-20 text-center text-xs text-muted-text sm:pb-5">
-        © {CURRENT_YEAR} {businessName}. {tr('All rights reserved.', 'सर्व हक्क राखीव.')}
+      <div className="border-t border-charcoal-border px-4 pt-5 pb-20 text-xs text-muted-text sm:pb-5">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 sm:flex-row sm:px-2 lg:px-4">
+          <p className="text-center sm:text-left">
+            © {CURRENT_YEAR} {businessName}. {tr('All rights reserved.', 'सर्व हक्क राखीव.')}
+          </p>
+          <Link
+            to="/admin"
+            className="inline-flex items-center gap-2.5 rounded-xl border border-charcoal-border bg-deep-black/50 px-3.5 py-2 text-xs font-medium text-muted-text transition-colors hover:border-champagne/50 hover:text-white"
+          >
+            <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+            <span>{tr('Admin Dashboard', 'अ‍ॅडमिन डॅशबोर्ड')}</span>
+            <span className="ml-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-text/75">
+              ADMIN
+            </span>
+          </Link>
+        </div>
       </div>
     </footer>
   );

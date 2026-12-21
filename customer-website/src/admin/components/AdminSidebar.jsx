@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { LogOut, ShieldCheck, X } from 'lucide-react';
+import { ExternalLink, LogOut, ShieldCheck, X } from 'lucide-react';
 import { ADMIN_NAV_ITEMS } from './adminNavItems';
 import { useLanguage } from '../../hooks/useLanguage';
 import { getInitials } from '../../utils/format';
@@ -68,7 +68,21 @@ function SidebarContent({ user, onNavigate, onLogout, showCloseButton, onClose }
         ))}
       </nav>
 
-      <div className="mt-4 border-t border-charcoal-border pt-4">
+      <div className="mt-4 space-y-1.5 border-t border-charcoal-border pt-3">
+        <a
+          href="/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex min-h-[42px] w-full items-center justify-between gap-2 rounded-xl px-3.5 text-sm font-medium text-muted-text transition-colors hover:bg-charcoal hover:text-white"
+        >
+          <span className="inline-flex min-w-0 items-center gap-2.5">
+            <ExternalLink className="h-4 w-4 shrink-0" />
+            <span className="truncate">{tr('View Public Website', 'सार्वजनिक वेबसाइट पहा')}</span>
+          </span>
+          <span className="shrink-0 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-text/75">
+            LIVE
+          </span>
+        </a>
         <button
           type="button"
           onClick={onLogout}
