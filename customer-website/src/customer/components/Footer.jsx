@@ -48,7 +48,6 @@ export function Footer() {
 
   const socialItems = [
     { key: 'instagram', label: 'Instagram', url: siteSettings?.instagramUrl },
-    { key: 'facebook', label: 'Facebook', url: siteSettings?.facebookUrl },
   ];
 
   return (
