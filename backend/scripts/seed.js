@@ -54,10 +54,8 @@ const PACKAGES = [
       'Popular celebration package for small groups with cake, private mini theatre and bubble entry.',
     price: 2999,
     originalPrice: 3499,
-    // The owner's draft said "1/2 Hour"; keep the duration configurable through
-    // the admin package API and use a 60-minute placeholder until confirmed.
-    durationMinutes: 60,
-    durationLabel: 'Duration to be confirmed',
+    durationMinutes: 120,
+    durationLabel: '1 to 2 hours',
     minGuests: 2,
     maxGuests: 5,
     features: [

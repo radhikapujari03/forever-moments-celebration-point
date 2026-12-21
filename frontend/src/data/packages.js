@@ -34,9 +34,8 @@ export const PACKAGES = [
     theme: 'premium',
     badge: 'Most Popular',
     audience: 'For 2–5 people',
-    // Original draft listed "1/2 Hour"; awaiting owner confirmation before displaying a specific duration.
-    duration: 'Duration to be confirmed',
-    durationConfirmed: false,
+    duration: '1 to 2 hours',
+    durationConfirmed: true,
     includes: ['Bubble entry', 'Half kg cake', 'AC hall', 'Private mini theatre'],
     price: 2999,
     originalPrice: 3499,
